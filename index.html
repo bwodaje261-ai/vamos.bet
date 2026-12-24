@@ -178,3 +178,197 @@ body {
   border-bottom: 1px solid var(--border);
   cursor: pointer;
 }
+
+  /* Banner & Section Header */
+.banner {
+  margin: 10px;
+  padding: 15px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #0b5e28 0%, #168f40 60%, #1b1826 100%);
+  border: 1px solid var(--neon);
+}
+.banner h2 {
+  font-size: 21px;
+  font-weight: 900;
+  color: var(--neon);
+}
+.banner p {
+  font-size: 12px;
+  font-weight: bold;
+  margin: 4px 0 8px;
+}
+.sec-title {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 900;
+  padding: 8px 0 4px;
+  letter-spacing: 0.5px;
+}
+
+/* Match Cards & Horizontal Double Chance */
+.match-card {
+  background: var(--bg-card);
+  margin: 8px 10px;
+  padding: 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+.match-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text-gray);
+  margin-bottom: 5px;
+}
+.match-more {
+  color: var(--neon);
+  font-weight: bold;
+  cursor: pointer;
+}
+.match-teams {
+  font-size: 14px;
+  font-weight: bold;
+  text-align: center;
+  margin: 6px 0 10px;
+  cursor: pointer;
+}
+.match-teams span {
+  color: var(--neon);
+  margin: 0 5px;
+}
+.odds-scroll {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.odds-scroll::-webkit-scrollbar {
+  display: none;
+}
+.market-grp {
+  min-width: 100%;
+}
+.market-grp.half {
+  min-width: 78%;
+}
+.m-lbl {
+  font-size: 10px;
+  color: var(--text-gray);
+  margin-bottom: 4px;
+}
+.odds-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+.odd-btn {
+  background: var(--bg-btn);
+  border: 1px solid #48425e;
+  border-radius: 5px;
+  padding: 8px 7px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+}
+.odd-btn.selected {
+  background: var(--green);
+  border-color: var(--neon);
+}
+.odd-lbl {
+  font-size: 11px;
+  color: var(--text-gray);
+  font-weight: bold;
+}
+.odd-btn.selected .odd-lbl {
+  color: #fff;
+}
+
+/* Single Match Detail View (1UP, 2UP & 17 Market Pills) */
+.detail-view {
+  display: none;
+}
+.detail-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  background: #1e1b29;
+  font-size: 12px;
+  color: var(--neon);
+  font-weight: bold;
+}
+.back-circle {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--green);
+  color: #fff;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+}
+.pitch-box {
+  background: linear-gradient(180deg, #1b3b1e 0%, #102412 100%);
+  padding: 18px 10px;
+  text-align: center;
+  border-top: 1px solid #2d5e32;
+  border-bottom: 1px solid #2d5e32;
+}
+.pitch-box h3 {
+  font-size: 15px;
+  margin-bottom: 5px;
+}
+.pitch-box span {
+  color: var(--neon);
+}
+.pitch-box p {
+  font-size: 12px;
+  font-weight: bold;
+}
+.market-tabs {
+  padding: 8px 10px;
+  gap: 6px;
+}
+.m-pill {
+  background: var(--bg-btn);
+  color: #fff;
+  border: none;
+  padding: 7px 12px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: bold;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.m-pill.active {
+  background: var(--green);
+  color: #fff;
+}
+.m-accordion {
+  background: var(--bg-card);
+  margin: 8px 10px;
+  padding: 11px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+.acc-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+.info-i {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  border: 1px solid var(--text-gray);
+  border-radius: 50%;
+  text-align: center;
+  font-size: 10px;
+  color: var(--text-gray);
+  margin-left: 4px;
+}
+
