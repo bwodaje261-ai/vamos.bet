@@ -485,3 +485,166 @@ font-size: 12px;
 <div id="historyList"></div>
 </div>
 </div>
+
+  <script>
+let balance = parseFloat(localStorage.getItem('vamos_bal')) || 1000.00;
+let betHistory = JSON.parse(localStorage.getItem('vamos_hist')) || [];
+let allMatches = [];
+let slip = [];
+let expandedIds = new Set();
+let currentSport = 'ALL';
+let currentTab = 'LIVE';
+
+document.getElementById('balanceDisplay').innerText = balance.toFixed(2);
+document.getElementById('histCount').innerText = betHistory.length;
+
+function generateOdds(home, away, sport) {
+let hash = 0;
+const str = home + away;
+for (let i = 0; i < str.length; i++) {
+hash = str.charCodeAt(i) + ((hash << 5) - hash);
+}
+const r1 = (Math.abs(hash % 180) / 100);
+const r2 = (Math.abs((hash >> 3) % 190) / 100);
+
+const o1 = +(1.35 + r1).toFixed(2);
+const o2 = +(1.45 + r2).toFixed(2);
+const ox = +(2.95 + ((r1 + r2) / 3)).toFixed(2);
+
+const dc1x = +(1 + (o1 * ox) / (o1 + ox + 1.8)).toFixed(2);
+const dc12 = +(1 + (o1 * o2) / (o1 + o2 + 1.5)).toFixed(2);
+const dcx2 = +(1 + (ox * o2) / (ox + o2 + 1.8)).toFixed(2);
+
+return {
+main: sport === 'TENNIS'
+? [{ label: '1', val: o1, dir: '' }, { label: '2', val: o2, dir: '' }]
+: [{ label: '1', val: o1, dir: '' }, { label: 'X', val: ox, dir: '' }, { label: '2', val: o2, dir: '' }],
+doubleChance: [
+{ label: '1X', val: dc1x },
+{ label: '12', val: dc12 },
+{ label: 'X2', val: dcx2 }
+],
+ggNg: [
+{ label: 'GG (ሁለቱም ያገባሉ)', val: +(1.62 + (r1 % 0.5)).toFixed(2) },
+{ label: 'NG (አያገቡም)', val: +(1.95 + (r2 % 0.5)).toFixed(2) }
+],
+goalsOU: [
+{ label: 'Over 1.5', val: +(1.22 + (r1 % 0.25)).toFixed(2) },
+{ label: 'Under 1.5', val: +(3.40 + (r2 % 0.8)).toFixed(2) },
+{ label: 'Over 2.5', val: +(1.75 + (r1 % 0.45)).toFixed(2) },
+{ label: 'Under 2.5', val: +(1.95 + (r2 % 0.45)).toFixed(2) },
+{ label: 'Over 3.5', val: +(2.85 + (r1 % 0.7)).toFixed(2) },
+{ label: 'Under 3.5', val: +(1.35 + (r2 % 0.25)).toFixed(2) }
+],
+cards: [
+{ label: 'Yellow Over 3.5', val: +(1.72 + (r1 % 0.35)).toFixed(2) },
+{ label: 'Yellow Under 3.5', val: +(1.98 + (r2 % 0.35)).toFixed(2) },
+{ label: 'Yellow Over 4.5', val: +(2.35 + (r1 % 0.5)).toFixed(2) },
+{ label: 'Yellow Under 4.5', val: +(1.52 + (r2 % 0.25)).toFixed(2) },
+{ label: 'Red Card: YES', val: +(4.20 + (r1 % 1.2)).toFixed(2) },
+{ label: 'Red Card: NO', val: +(1.18 + (r2 % 0.12)).toFixed(2) }
+],
+corners: [
+{ label: 'Corners Over 8.5', val: +(1.58 + (r1 % 0.3)).toFixed(2) },
+{ label: 'Corners Under 8.5', val: +(2.20 + (r2 % 0.4)).toFixed(2) },
+{ label: 'Corners Over 9.5', val: +(1.88 + (r1 % 0.35)).toFixed(2) },
+{ label: 'Corners Under 9.5', val: +(1.82 + (r2 % 0.35)).toFixed(2) }
+],
+halves: [
+{ label: '1st Half: 1', val: +(o1 + 0.55).toFixed(2) },
+{ label: '1st Half: X', val: +(2.10 + (r1 % 0.3)).toFixed(2) },
+{ label: '1st Half: 2', val: +(o2 + 0.60).toFixed(2) },
+{ label: '2nd Half: 1', val: +(o1 + 0.40).toFixed(2) },
+{ label: '2nd Half: X', val: +(2.35 + (r2 % 0.3)).toFixed(2) },
+{ label: '2nd Half: 2', val: +(o2 + 0.45).toFixed(2) }
+],
+extras: [
+{ label: 'Handicap 1 (-1.5)', val: +(o1 + 1.15).toFixed(2) },
+{ label: 'Handicap 2 (+1.5)', val: +(1.40 + (r2 % 0.3)).toFixed(2) },
+{ label: '1st Goal: Home', val: +(1.65 + (r1 % 0.4)).toFixed(2) },
+{ label: '1st Goal: Away', val: +(2.05 + (r2 % 0.5)).toFixed(2) },
+{ label: 'Goals: Odd (ጎዶሎ)', val: 1.90 },
+{ label: 'Goals: Even (ሙሉ)', val: 1.85 }
+],
+correctScore: [
+{ label: 'Score 1-0', val: +(6.50 + r1).toFixed(2) },
+{ label: 'Score 2-1', val: +(8.00 + r2).toFixed(2) },
+{ label: 'Score 1-1', val: +(6.00 + r1).toFixed(2) },
+{ label: 'Score 2-0', val: +(7.50 + r2).toFixed(2) },
+{ label: 'Score 0-1', val: +(8.50 + r1).toFixed(2) },
+{ label: 'Score 0-0', val: +(9.50 + r2).toFixed(2) }
+]
+};
+}
+
+async function loadGlobalMatches() {
+const endpoints = [
+{ url: 'https://espn.com', sport: 'FOOTBALL', league: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League' },
+{ url: 'https://espn.com', sport: 'FOOTBALL', league: '🇪🇸 La Liga' },
+{ url: 'https://espn.com', sport: 'FOOTBALL', league: '🇮🇹 Serie A' },
+{ url: 'https://espn.com', sport: 'FOOTBALL', league: '🇩🇪 Bundesliga' },
+{ url: 'https://espn.com', sport: 'FOOTBALL', league: '🇫🇷 Ligue 1' },
+{ url: 'https://espn.com', sport: 'FOOTBALL', league: '🇪🇺 Champions League' },
+{ url: 'https://espn.com', sport: 'BASKETBALL', league: '🇺🇸 NBA Basketball' }
+];
+
+let fetched = [];
+try {
+const responses = await Promise.allSettled(endpoints.map(ep => fetch(ep.url).then(r => r.json())));
+responses.forEach((res, idx) => {
+if (res.status === 'fulfilled' && res.value && res.value.events) {
+const ep = endpoints[idx];
+res.value.events.forEach(ev => {
+const comp = ev.competitions[0];
+const homeObj = comp.competitors.find(c => c.homeAway === 'home');
+const awayObj = comp.competitors.find(c => c.homeAway === 'away');
+const home = homeObj?.team.shortDisplayName || 'Home';
+const away = awayObj?.team.shortDisplayName || 'Away';
+const homeScore = parseInt(homeObj?.score || '0', 10);
+const awayScore = parseInt(awayObj?.score || '0', 10);
+const state = ev.status.type.state;
+const statusText = ev.status.type.shortDetail;
+
+if (state !== 'post') {
+fetched.push({
+id: ev.id,
+sport: ep.sport,
+league: ep.league,
+home,
+away,
+homeScore,
+awayScore,
+isLive: state === 'in',
+minute: 0,
+timeText: statusText,
+fromApi: true,
+odds: generateOdds(home, away, ep.sport)
+});
+}
+});
+}
+});
+} catch (e) {}
+
+const activeLivePool = [
+{ id: 'eth1', sport: 'FOOTBALL', league: '🇪🇹 Ethiopian Premier League', home: 'Saint George', away: 'Ethiopian Coffee', homeScore: 1, awayScore: 1, isLive: true, minute: 64, timeText: "64'", odds: generateOdds('Saint George', 'Ethiopian Coffee', 'FOOTBALL') },
+{ id: 'pl1', sport: 'FOOTBALL', league: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League', home: 'Arsenal', away: 'Liverpool', homeScore: 2, awayScore: 1, isLive: true, minute: 72, timeText: "72'", odds: generateOdds('Arsenal', 'Liverpool', 'FOOTBALL') },
+{ id: 'll1', sport: 'FOOTBALL', league: '🇪🇸 La Liga', home: 'Real Madrid', away: 'FC Barcelona', homeScore: 1, awayScore: 2, isLive: true, minute: 53, timeText: "53'", odds: generateOdds('Real Madrid', 'FC Barcelona', 'FOOTBALL') },
+{ id: 'ucl1', sport: 'FOOTBALL', league: '🇪🇺 Champions League', home: 'Bayern Munich', away: 'Manchester City', homeScore: 0, awayScore: 0, isLive: true, minute: 38, timeText: "38'", odds: generateOdds('Bayern Munich', 'Manchester City', 'FOOTBALL') },
+{ id: 'ten1', sport: 'TENNIS', league: '🎾 ATP World Tour', home: 'Carlos Alcaraz', away: 'Jannik Sinner', homeScore: 1, awayScore: 0, isLive: true, minute: 0, timeText: 'Set 2 • 4-3', odds: generateOdds('Carlos Alcaraz', 'Jannik Sinner', 'TENNIS') },
+{ id: 'nba1', sport: 'BASKETBALL', league: '🇺🇸 NBA Live', home: 'LA Lakers', away: 'Golden State Warriors', homeScore: 88, awayScore: 84, isLive: true, minute: 0, timeText: 'Q3 04:12', odds: generateOdds('LA Lakers', 'Golden State Warriors', 'BASKETBALL') },
+{ id: 'eth2', sport: 'FOOTBALL', league: '🇪🇹 Ethiopian Premier League', home: 'Fasil Kenema', away: 'Bahir Dar Kenema', homeScore: 0, awayScore: 0, isLive: false, minute: 0, timeText: 'ዛሬ 10:00', odds: generateOdds('Fasil Kenema', 'Bahir Dar Kenema', 'FOOTBALL') },
+{ id: 'sa1', sport: 'FOOTBALL', league: '🇮🇹 Serie A', home: 'Inter Milan', away: 'AC Milan', homeScore: 0, awayScore: 0, isLive: false, minute: 0, timeText: 'ዛሬ 16:45', odds: generateOdds('Inter Milan', 'AC Milan', 'FOOTBALL') }
+];
+
+const merged = [...fetched];
+activeLivePool.forEach(item => {
+if (!merged.some(m => m.home === item.home && m.away === item.away)) {
+merged.push(item);
+}
+});
+
+allMatches = merged;
+updateCounters();
+renderMatches();
+}
