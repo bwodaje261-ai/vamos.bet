@@ -1,3 +1,47 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐾 የ200 ቆንጆ ውሾች እሽቅድምድም</title>
+<style>
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: #0f172a; color: #f8fafc; margin: 0; padding: 12px; }
+  .container { max-width: 500px; margin: auto; }
+  .header { background: #1e293b; padding: 14px; border-radius: 12px; text-align: center; border: 1px solid #334155; margin-bottom: 12px; }
+  .header h2 { margin: 0 0 8px 0; font-size: 18px; color: #38bdf8; }
+  .stats-bar { display: flex; justify-content: space-between; align-items: center; background: #0f172a; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: bold; }
+  .bal { color: #4ade80; }
+  .info-bar { display: flex; justify-content: space-around; margin-top: 8px; font-size: 12px; color: #cbd5e1; }
+  .disclaimer { font-size: 11px; color: #94a3b8; margin-top: 6px; }
+
+  .dog-card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 10px; margin-bottom: 8px; }
+  .dog-title { font-weight: bold; font-size: 15px; margin-bottom: 2px; }
+  .dog-desc { font-size: 12px; color: #94a3b8; margin-bottom: 8px; }
+  .btn-group { display: flex; gap: 6px; }
+  .bet-btn { flex: 1; padding: 8px 4px; border: none; border-radius: 6px; font-weight: bold; font-size: 12px; cursor: pointer; color: #fff; }
+  .btn-win { background: #2563eb; }
+  .btn-place { background: #059669; }
+  .btn-show { background: #d97706; }
+  .bet-btn:active { transform: scale(0.96); }
+
+  .track-box { background: #1e293b; border-radius: 12px; padding: 12px; border: 1px solid #334155; display: none; }
+  .lane { margin-bottom: 12px; }
+  .lane-name { font-size: 12px; margin-bottom: 3px; color: #e2e8f0; }
+  .road { background: #0f172a; height: 28px; border-radius: 6px; position: relative; border-bottom: 2px dashed #475569; overflow: hidden; }
+  .finish-line { position: absolute; right: 6px; top: 3px; font-size: 16px; }
+  .runner { position: absolute; left: 2%; top: 2px; font-size: 18px; transition: left 0.15s linear; transform: scaleX(-1); }
+
+  .result-box { background: #1e293b; border-radius: 12px; padding: 14px; border: 1px solid #38bdf8; display: none; margin-top: 12px; }
+  .podium { background: #0f172a; padding: 10px; border-radius: 8px; margin: 10px 0; font-size: 13px; line-height: 1.7; }
+  .win-msg { color: #4ade80; font-weight: bold; font-size: 15px; }
+  .lose-msg { color: #f87171; font-weight: bold; font-size: 15px; }
+  .action-btn { width: 100%; padding: 12px; background: #38bdf8; color: #0f172a; border: none; border-radius: 8px; font-weight: bold; font-size: 15px; cursor: pointer; margin-top: 10px; }
+  .bonus-btn { background: #f59e0b; color: #000; padding: 4px 8px; border: none; border-radius: 5px; font-weight: bold; font-size: 11px; cursor: pointer; display: none; }
+</style>
+</head>
+<body>
+
 <div class="container">
   <div class="header">
     <h2>🐾✨ የ200 ቆንጆ ውሾች እሽቅድምድም ✨🐾</h2>
