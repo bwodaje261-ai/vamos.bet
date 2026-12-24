@@ -672,4 +672,136 @@ function renderMatches(filter = 'all') {
   });
 }
 
+function toggleOdd(id, pick, odd, name) {
+  const idx = slip.findIndex(s => s.id === id);
+  if (idx > -1) {
+    if (slip[idx].pick === pick) {
+      slip.splice(idx, 1);
+    } else {
+      slip[idx] = { id, pick, odd, name };
+    }
+  } else {
+    slip.push({ id, pick, odd, name });
+  }
+  document.getElementById('slipCount').innerText = slip.length;
+  renderMatches();
+}
+
+function toggleDrawer() {
+  const d = document.getElementById('drawer');
+  const o = document.getElementById('overlay');
+  d.classList.toggle('open');
+  o.style.display = d.classList.contains('open') ? 'block' : 'none';
+}
+
+function filterTab(type, el) {
+  document.getElementById('secTitle').innerText =
+    type === 'live' ? 'LIVE MATCHES NOW' : 'HOT & UPCOMING EVENTS';
+  if (el) {
+    document.querySelectorAll('.cat-item').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+  }
+  renderMatches(type);
+}
+
+function openWallet(tab) {
+  closeModals();
+  document.getElementById('walletModal').classList.add('open');
+  switchTb(tab);
+}
+
+function switchTb(tab) {
+  document.getElementById('tabDep').classList.toggle('active', tab === 'deposit');
+  document.getElementById('tabWit').classList.toggle('active', tab === 'withdraw');
+  document.getElementById('depForm').style.display = tab === 'deposit' ? 'block' : 'none';
+  document.getElementById('witForm').style.display = tab === 'withdraw' ? 'block' : 'none';
+}
+
+function handleDeposit() {
+  const amt = parseFloat(document.getElementById('depAmt').value);
+  const tx = document.getElementById('depTx').value.trim();
+  if (!amt || amt < 10) {
+    alert("እባክዎ ቢያንስ 10 ብር እና ከዚያ በላይ ያስገቡ!");
+    return;
+  }
+  if (tx.length < 5) {
+    alert("እባክዎ ትክክለኛ የቴሌብር Transaction ID ያስገቡ!");
+    return;
+  }
+  balance += amt;
+  updateBalUI();
+  document.getElementById('depAmt').value = '';
+  document.getElementById('depTx').value = '';
+  alert(`ተሳክቷል! ወደ 0907075069 የተላከው ${amt} ETB በደረሰኝ ቁጥር (${tx}) ወደ ሂሳብዎ ገቢ ሆኗል።`);
+  closeModals();
+}
+
+function handleWithdraw() {
+  const phone = document.getElementById('witPhone').value.trim();
+  const amt = parseFloat(document.getElementById('witAmt').value);
+  if (!phone.startsWith('09') || phone.length < 10) {
+    alert("እባክዎ ትክክለኛ የቴሌብር ስልክ ቁጥር (09...) ያስገቡ!");
+    return;
+  }
+  if (!amt || amt < 20 || amt > balance) {
+    alert("በቂ ቀሪ ሂሳብ የለዎትም ወይም ከ20 ብር በታች አስገብተዋል!");
+    return;
+  }
+  balance -= amt;
+  updateBalUI();
+  document.getElementById('witAmt').value = '';
+  alert(`የወጪ ጥያቄዎ ተልኳል! ${amt} ETB ከ 0907075069 ወደ ${phone} በቴሌብር ይላክልዎታል።`);
+  closeModals();
+}
+
+function openSlip() {
+  closeModals();
+  const box = document.getElementById('slipItems');
+  box.innerHTML = slip.length ? '' : '<p style="color:#9e9aa8;font-size:13px;">ምንም ጨዋታ አልመረጡም።</p>';
+  let tot = 1;
+  slip.forEach((s, i) => {
+    tot *= s.odd;
+    box.innerHTML += `
+      <div class="slip-item">
+        <div>
+          <div style="font-size:12px;font-weight:bold;">${s.name}</div>
+          <div style="font-size:11px;color:#00ff66;">ምርጫ: ${s.pick} @ ${s.odd.toFixed(2)}</div>
+        </div>
+        <button class="close-btn" onclick="slip.splice(${i},1);openSlip();renderMatches();">✕</button>
+      </div>`;
+  });
+  document.getElementById('slipCount').innerText = slip.length;
+  document.getElementById('totOdds').innerText = slip.length ? tot.toFixed(2) : '0.00';
+  calcWin();
+  document.getElementById('slipModal').classList.add('open');
+}
+
+function calcWin() {
+  const stake = parseFloat(document.getElementById('stakeInp').value) || 0;
+  const tot = parseFloat(document.getElementById('totOdds').innerText) || 0;
+  document.getElementById('posWin').innerText = (stake * tot).toFixed(2);
+}
+
+function placeBet() {
+  const stake = parseFloat(document.getElementById('stakeInp').value) || 0;
+  if (!slip.length) return alert("መጀመሪያ ጨዋታ ይምረጡ!");
+  if (stake < 5 || stake > balance) return alert("በቂ ሂሳብ የለዎትም! በቴሌብር (0907075069) ገቢ ያድርጉ።");
+  balance -= stake;
+  updateBalUI();
+  slip = [];
+  document.getElementById('slipCount').innerText = '0';
+  renderMatches();
+  closeModals();
+  alert("ውርርድዎ በተሳካ ሁኔታ ተቆርጧል! መልካም እድል!");
+}
+
+function closeModals() {
+  document.querySelectorAll('.modal').forEach(m => m.classList.remove('open'));
+}
+
+updateBalUI();
+renderMatches();
+</script>
+</body>
+</html>
 
