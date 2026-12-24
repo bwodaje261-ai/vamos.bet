@@ -73,4 +73,54 @@
         <!-- ጨዋታዎች በ JavaScript እዚህ ይገባሉ -->
     </div>
 
-        
+      <!-- የታችኛው ቲኬት መክፈቻ -->
+    <div class="betslip-bar" onclick="openSlip()">
+        <div><span class="badge" id="slipCount">0</span> የውርርድ ቲኬት (Bet Slip)</div>
+        <div>ጠቅላላ ኦድ: <span id="barTotalOdd">1.00</span> ▲</div>
+    </div>
+
+    <!-- የቲኬት ዝርዝር ሳጥን (Modal) -->
+    <div class="modal" id="slipModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>የተመረጡ ጨዋታዎች</h3>
+                <button class="close-btn" onclick="closeSlip()">✖</button>
+            </div>
+            <div id="slipItemsList">
+                <p style="color:#888; text-align:center;">ምንም ጨዋታ አልመረጡም</p>
+            </div>
+
+            <div class="calc-box">
+                <div class="input-row">
+                    <label>የሚመድቡት ብር (Stake):</label>
+                    <input type="number" id="stakeInput" class="stake-input" value="50" min="10" oninput="calculateWin()">
+                </div>
+                <div class="summary-row">
+                    <span>ጠቅላላ ኦድ (Total Odds):</span>
+                    <span id="modalTotalOdd" style="font-weight:bold;">1.00</span>
+                </div>
+                <div class="summary-row">
+                    <span>ተቆራጭ ታክስ (15% VAT/Tax):</span>
+                    <span id="taxAmount" style="color:#ff8a80;">0.00 ብር</span>
+                </div>
+                <div class="summary-row" style="border-top:1px solid #333; padding-top:8px; margin-top:8px;">
+                    <span>ሊያሸንፉ የሚችሉት (Net Win):</span>
+                    <span class="win-amount" id="possibleWin">0.00 ብር</span>
+                </div>
+                <button class="place-bet-btn" id="placeBetBtn" onclick="placeBet()">ውርርዱን ቆርጥ (Place Bet)</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let balance = 1000.00;
+        let betSlip = [];
+
+        const matches = [
+            { id: 1, league: 'EPL', time: 'ዛሬ 21:30', home: 'አርሰናል', away: 'ቼልሲ', odd1: 1.85, oddX: 3.60, odd2: 4.10 },
+            { id: 2, league: 'EPL', time: 'ዛሬ 23:00', home: 'ሊቨርፑል', away: 'ማን ሲቲ', odd1: 2.45, oddX: 3.50, odd2: 2.75 },
+            { id: 3, league: 'LaLiga', time: 'ነገ 22:00', home: 'ሪያል ማድሪድ', away: 'ባርሴሎና', odd1: 2.10, oddX: 3.70, odd2: 3.20 },
+            { id: 4, league: 'UCL', time: 'ነገ 23:00', home: 'ባየር ሙኒክ', away: 'ፒኤስጂ', odd1: 1.95, oddX: 3.80, odd2: 3.60 },
+            { id: 5, league: 'EPL', time: 'እሁድ 18:30', home: 'ማን ዩናይትድ', away: 'ቶተንሃም', odd1: 2.30, oddX: 3.55, odd2: 2.95 }
+        ];
+      
