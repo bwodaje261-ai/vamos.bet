@@ -124,3 +124,145 @@
             { id: 5, league: 'EPL', time: 'እሁድ 18:30', home: 'ማን ዩናይትድ', away: 'ቶተንሃም', odd1: 2.30, oddX: 3.55, odd2: 2.95 }
         ];
       
+        function renderMatches(filter = 'all') {
+            const container = document.getElementById('matchesContainer');
+            container.innerHTML = '';
+
+            const filtered = filter === 'all' ? matches : matches.filter(m => m.league === filter);
+
+            filtered.forEach(m => {
+                const is1 = betSlip.some(b => b.matchId === m.id && b.pick === '1');
+                const isX = betSlip.some(b => b.matchId === m.id && b.pick === 'X');
+                const is2 = betSlip.some(b => b.matchId === m.id && b.pick === '2');
+
+                container.innerHTML += `
+                    <div class="match-card">
+                        <div class="match-header">
+                            <span>⚽ ${m.league}</span>
+                            <span>🕒 ${m.time}</span>
+                        </div>
+                        <div class="teams">
+                            <span>${m.home} vs ${m.away}</span>
+                        </div>
+                        <div class="odds-group">
+                            <button class="odd-btn ${is1 ? 'selected' : ''}" onclick="toggleOdd(${m.id}, '1', ${m.odd1}, '${m.home} vs ${m.away}')">
+                                <span class="label">1</span>
+                                <span class="val">${m.odd1.toFixed(2)}</span>
+                            </button>
+                            <button class="odd-btn ${isX ? 'selected' : ''}" onclick="toggleOdd(${m.id}, 'X', ${m.oddX}, '${m.home} vs ${m.away}')">
+                                <span class="label">X</span>
+                                <span class="val">${m.oddX.toFixed(2)}</span>
+                            </button>
+                            <button class="odd-btn ${is2 ? 'selected' : ''}" onclick="toggleOdd(${m.id}, '2', ${m.odd2}, '${m.home} vs ${m.away}')">
+                                <span class="label">2</span>
+                                <span class="val">${m.odd2.toFixed(2)}</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function filterMatches(league, btn) {
+            document.querySelectorAll('.league-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderMatches(league);
+        }
+
+        function toggleOdd(matchId, pick, odd, matchName) {
+            const existingIndex = betSlip.findIndex(b => b.matchId === matchId);
+            if (existingIndex > -1) {
+                if (betSlip[existingIndex].pick === pick) {
+                    betSlip.splice(existingIndex, 1);
+                } else {
+                    betSlip[existingIndex] = { matchId, pick, odd, matchName };
+                }
+            } else {
+                betSlip.push({ matchId, pick, odd, matchName });
+            }
+            updateSlipUI();
+            const activeLeague = document.querySelector('.league-btn.active').innerText;
+            renderMatches(activeLeague === 'ሁሉም ጨዋታዎች' ? 'all' : activeLeague === 'ፕሪሚየር ሊግ' ? 'EPL' : activeLeague === 'ላሊጋ' ? 'LaLiga' : 'UCL');
+        }
+
+        function updateSlipUI() {
+            document.getElementById('slipCount').innerText = betSlip.length;
+            const list = document.getElementById('slipItemsList');
+            
+            if (betSlip.length === 0) {
+                list.innerHTML = '<p style="color:#888; text-align:center;">ምንም ጨዋታ አልመረጡም</p>';
+                document.getElementById('barTotalOdd').innerText = '1.00';
+                document.getElementById('modalTotalOdd').innerText = '1.00';
+                calculateWin();
+                return;
+            }
+
+            let totalOdd = 1;
+            list.innerHTML = '';
+            betSlip.forEach((item, index) => {
+                totalOdd *= item.odd;
+                list.innerHTML += `
+                    <div class="slip-item">
+                        <div>
+                            <strong>${item.matchName}</strong><br>
+                            <span style="color:#00e676;">ምርጫ: ${item.pick} (@ ${item.odd.toFixed(2)})</span>
+                        </div>
+                        <span class="remove-item" onclick="removeFromSlip(${index})">✖</span>
+                    </div>
+                `;
+            });
+
+            document.getElementById('barTotalOdd').innerText = totalOdd.toFixed(2);
+            document.getElementById('modalTotalOdd').innerText = totalOdd.toFixed(2);
+            calculateWin();
+        }
+
+        function removeFromSlip(index) {
+            betSlip.splice(index, 1);
+            updateSlipUI();
+            renderMatches();
+        }
+
+        function calculateWin() {
+            const stake = parseFloat(document.getElementById('stakeInput').value) || 0;
+            const totalOdd = parseFloat(document.getElementById('modalTotalOdd').innerText) || 1;
+            
+            if (betSlip.length === 0 || stake <= 0) {
+                document.getElementById('taxAmount').innerText = '0.00 ብር';
+                document.getElementById('possibleWin').innerText = '0.00 ብር';
+                return;
+            }
+
+            const grossWin = stake * totalOdd;
+            const tax = grossWin > 1000 ? grossWin * 0.15 : 0; // ከ 1000 ብር በላይ 15% ታክስ
+            const netWin = grossWin - tax;
+
+            document.getElementById('taxAmount').innerText = tax.toFixed(2) + ' ብር';
+            document.getElementById('possibleWin').innerText = netWin.toFixed(2) + ' ብር';
+        }
+
+        function openSlip() { document.getElementById('slipModal').style.display = 'flex'; }
+        function closeSlip() { document.getElementById('slipModal').style.display = 'none'; }
+
+        function placeBet() {
+            const stake = parseFloat(document.getElementById('stakeInput').value) || 0;
+            if (betSlip.length === 0) return alert('እባክዎ መጀመሪያ ጨዋታ ይምረጡ!');
+            if (stake < 10) return alert('ዝቅተኛው መወራረጃ 10 ብር ነው!');
+            if (stake > balance) return alert('በቂ ሂሳብ የለዎትም!');
+
+            balance -= stake;
+            document.getElementById('userBalance').innerText = balance.toFixed(2);
+            const ticketCode = 'VMS-' + Math.floor(100000 + Math.random() * 900000);
+            alert(`✅ ውርርድዎ በተሳካ ሁኔታ ተቆርጧል!\nየቲኬት ቁጥር: ${ticketCode}\nየተመደበ ብር: ${stake} ብር`);
+            
+            betSlip = [];
+            updateSlipUI();
+            renderMatches();
+            closeSlip();
+        }
+
+        // መጀመሪያ ሲከፈት ጨዋታዎችን አሳይ
+        renderMatches();
+    </script>
+</body>
+</html>
