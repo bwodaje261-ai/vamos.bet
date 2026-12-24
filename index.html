@@ -1,952 +1,112 @@
 <!DOCTYPE html>
 <html lang="am">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>VAMOSBET LIVE - የቀጥታ ጨዋታዎች</title>
-<style>
-:root {
---bg-dark: #0f1419;
---card-bg: #1a222b;
---header-bg: #141a21;
---vamos-green: #00b159;
---odd-bg: #25303d;
---odd-selected: #00b159;
---text-main: #ffffff;
---text-muted: #8b9bb4;
---border-color: #2a3746;
---live-red: #ff3b30;
---gold: #f5a623;
---telebirr-blue: #0088cc;
-}
-* {
-box-sizing: border-box;
-margin: 0;
-padding: 0;
-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
--webkit-tap-highlight-color: transparent;
-}
-body {
-background-color: var(--bg-dark);
-color: var(--text-main);
-padding-bottom: 85px;
-overflow-x: hidden;
-word-wrap: break-word;
-}
-header {
-background-color: var(--header-bg);
-padding: 10px 12px;
-display: flex;
-justify-content: space-between;
-align-items: center;
-border-bottom: 1px solid var(--border-color);
-position: sticky;
-top: 0;
-z-index: 100;
-}
-.logo {
-font-size: 18px;
-font-weight: 900;
-color: var(--vamos-green);
-display: flex;
-align-items: center;
-gap: 5px;
-}
-.live-tag-top {
-background: var(--live-red);
-color: #fff;
-font-size: 9px;
-padding: 2px 5px;
-border-radius: 4px;
-font-weight: 800;
-animation: blink 1s infinite;
-}
-.header-right {
-display: flex;
-align-items: center;
-gap: 5px;
-}
-.balance-box {
-background: rgba(0, 177, 89, 0.12);
-border: 1px solid var(--vamos-green);
-color: var(--vamos-green);
-padding: 5px 8px;
-border-radius: 6px;
-font-size: 12px;
-font-weight: 700;
-}
-.deposit-btn {
-background: var(--vamos-green);
-color: #fff;
-border: none;
-padding: 5px 8px;
-border-radius: 6px;
-font-weight: bold;
-font-size: 12px;
-cursor: pointer;
-}
-.withdraw-btn {
-background: var(--telebirr-blue);
-color: #fff;
-border: none;
-padding: 5px 8px;
-border-radius: 6px;
-font-weight: bold;
-font-size: 12px;
-cursor: pointer;
-}
-.admin-btn {
-background: var(--odd-bg);
-color: var(--gold);
-border: 1px solid var(--border-color);
-padding: 5px 7px;
-border-radius: 6px;
-font-size: 12px;
-cursor: pointer;
-}
-.controls-bar {
-padding: 10px 12px;
-background: var(--header-bg);
-border-bottom: 1px solid var(--border-color);
-}
-.search-input {
-width: 100%;
-background: var(--odd-bg);
-border: 1px solid var(--border-color);
-color: var(--text-main);
-padding: 9px 12px;
-border-radius: 6px;
-font-size: 14px;
-margin-bottom: 8px;
-}
-.sport-pills {
-display: flex;
-gap: 8px;
-overflow-x: auto;
-scrollbar-width: none;
-}
-.sport-pills::-webkit-scrollbar { display: none; }
-.pill {
-background: var(--odd-bg);
-color: var(--text-muted);
-border: 1px solid var(--border-color);
-padding: 6px 12px;
-border-radius: 20px;
-font-size: 12px;
-font-weight: 600;
-white-space: nowrap;
-cursor: pointer;
-}
-.pill.active {
-background: var(--vamos-green);
-color: #fff;
-border-color: var(--vamos-green);
-}
-.tabs {
-display: flex;
-background: var(--card-bg);
-border-bottom: 1px solid var(--border-color);
-}
-.tab {
-flex: 1;
-text-align: center;
-padding: 11px 4px;
-font-size: 12px;
-font-weight: 700;
-color: var(--text-muted);
-cursor: pointer;
-border-bottom: 3px solid transparent;
-}
-.tab.active {
-color: var(--vamos-green);
-border-bottom-color: var(--vamos-green);
-}
-.live-dot {
-display: inline-block;
-width: 8px;
-height: 8px;
-background: var(--live-red);
-border-radius: 50%;
-margin-right: 4px;
-animation: blink 1s infinite;
-}
-@keyframes blink { 50% { opacity: 0.2; } }
-
- .live-status-strip {
-background: rgba(255, 59, 48, 0.12);
-border-bottom: 1px solid rgba(255, 59, 48, 0.3);
-padding: 6px 12px;
-font-size: 11px;
-color: #ff8a80;
-display: flex;
-justify-content: space-between;
-align-items: center;
-}
-.matches-container {
-padding: 10px 12px;
-display: flex;
-flex-direction: column;
-gap: 10px;
-}
-.match-card {
-background: var(--card-bg);
-border: 1px solid var(--border-color);
-border-radius: 8px;
-padding: 12px;
-}
-.match-card.is-live-card { border-left: 3px solid var(--live-red); }
-.match-meta {
-display: flex;
-justify-content: space-between;
-font-size: 11px;
-color: var(--text-muted);
-margin-bottom: 8px;
-}
-.live-badge {
-color: var(--live-red);
-font-weight: 800;
-background: rgba(255, 59, 48, 0.15);
-padding: 2px 6px;
-border-radius: 4px;
-}
-.teams-row {
-display: flex;
-justify-content: space-between;
-align-items: center;
-margin-bottom: 10px;
-}
-.team-names { font-size: 14px; font-weight: 700; line-height: 1.45; }
-.match-score {
-font-size: 16px;
-font-weight: 900;
-color: var(--gold);
-text-align: right;
-line-height: 1.4;
-}
-.odd-btn {
-background: var(--odd-bg);
-border: 1px solid var(--border-color);
-color: var(--text-main);
-padding: 8px 6px;
-border-radius: 5px;
-display: flex;
-justify-content: space-between;
-align-items: center;
-font-size: 12px;
-cursor: pointer;
-}
-.odd-btn span:first-child { color: var(--text-muted); font-weight: 600; }
-.odd-btn span:last-child { font-weight: 800; }
-.odd-up { color: #00e676 !important; }
-.odd-down { color: #ff5252 !important; }
-.odd-btn.selected {
-background: var(--odd-selected);
-border-color: var(--odd-selected);
-color: #fff;
-}
-.odd-btn.selected span:first-child,
-.odd-btn.selected span:last-child { color: #fff !important; }
-.more-markets-btn {
-width: 100%;
-margin-top: 8px;
-background: rgba(255,255,255,0.04);
-border: 1px dashed var(--border-color);
-color: var(--vamos-green);
-padding: 7px;
-border-radius: 5px;
-font-size: 12px;
-font-weight: 700;
-cursor: pointer;
-}
-.extra-markets {
-display: none;
-margin-top: 10px;
-padding-top: 10px;
-border-top: 1px solid var(--border-color);
-}
-.extra-markets.open { display: block; }
-.market-group { margin-bottom: 10px; }
-.market-title {
-font-size: 11px;
-color: var(--gold);
-font-weight: 700;
-margin-bottom: 5px;
-}
-.market-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
-.market-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.bottom-bar {
-position: fixed;
-bottom: 0;
-left: 0;
-right: 0;
-background: var(--vamos-green);
-color: #fff;
-padding: 13px 16px;
-display: flex;
-justify-content: space-between;
-align-items: center;
-font-weight: 800;
-font-size: 14px;
-cursor: pointer;
-z-index: 200;
-}
-.badge-count {
-background: #0f1419;
-color: #fff;
-padding: 2px 8px;
-border-radius: 12px;
-margin-right: 6px;
-font-size: 13px;
-}
-.modal-overlay {
-display: none;
-position: fixed;
-inset: 0;
-background: rgba(0,0,0,0.82);
-z-index: 300;
-justify-content: center;
-align-items: flex-end;
-}
-.modal-overlay.open { display: flex; }
-.slip-drawer {
-background: var(--card-bg);
-width: 100%;
-max-width: 500px;
-max-height: 88vh;
-border-radius: 14px 14px 0 0;
-padding: 16px;
-overflow-y: auto;
-border-top: 2px solid var(--vamos-green);
-}
-.slip-header {
-display: flex;
-justify-content: space-between;
-align-items: center;
-padding-bottom: 10px;
-border-bottom: 1px solid var(--border-color);
-margin-bottom: 10px;
-}
-.close-btn {
-background: var(--odd-bg);
-border: none;
-color: #fff;
-padding: 5px 10px;
-border-radius: 5px;
-font-weight: bold;
-cursor: pointer;
-}
-.slip-item, .history-card {
-background: var(--bg-dark);
-padding: 10px;
-border-radius: 6px;
-margin-bottom: 8px;
-border: 1px solid var(--border-color);
-font-size: 12px;
-}
-.slip-item {
-display: flex;
-justify-content: space-between;
-align-items: center;
-}
-.remove-pick {
-color: var(--live-red);
-background: none;
-border: none;
-font-size: 16px;
-font-weight: bold;
-cursor: pointer;
-padding: 4px 8px;
-}
-.stake-box {
-margin-top: 10px;
-background: var(--bg-dark);
-padding: 12px;
-border-radius: 8px;
-}
-.stake-row {
-display: flex;
-justify-content: space-between;
-align-items: center;
-margin-bottom: 8px;
-font-size: 13px;
-}
-.form-input {
-width: 100%;
-background: var(--odd-bg);
-border: 1px solid var(--border-color);
-color: #fff;
-padding: 10px;
-border-radius: 6px;
-font-size: 14px;
-margin-bottom: 10px;
-}
-.stake-input {
-width: 110px;
-background: var(--odd-bg);
-border: 1px solid var(--vamos-green);
-color: #fff;
-padding: 7px;
-border-radius: 5px;
-text-align: right;
-font-weight: 800;
-font-size: 15px;
-}
-.quick-stakes { display: flex; gap: 6px; margin-bottom: 10px; }
-.q-btn {
-flex: 1;
-background: var(--odd-bg);
-border: 1px solid var(--border-color);
-color: #fff;
-padding: 6px;
-border-radius: 4px;
-font-size: 12px;
-cursor: pointer;
-}
-.place-bet-btn {
-width: 100%;
-background: var(--vamos-green);
-color: #fff;
-border: none;
-padding: 12px;
-border-radius: 6px;
-font-size: 14px;
-font-weight: 800;
-cursor: pointer;
-margin-top: 6px;
-}
-.telebirr-box {
-background: rgba(0, 136, 204, 0.15);
-border: 1px solid var(--telebirr-blue);
-padding: 12px;
-border-radius: 8px;
-margin-bottom: 12px;
-text-align: center;
-}
-.copy-num-btn {
-background: var(--telebirr-blue);
-color: #fff;
-border: none;
-padding: 6px 12px;
-border-radius: 5px;
-font-weight: bold;
-margin-top: 6px;
-cursor: pointer;
-}
-.loader {
-text-align: center;
-padding: 30px;
-color: var(--vamos-green);
-font-weight: bold;
-}
-</style>
-</head>
-<body>
-
-<header>
-<div class="logo">VAMOSBET <span class="live-tag-top">● LIVE</span></div>
-<div class="header-right">
-<div class="balance-box"><span id="balanceDisplay">0.00</span> ብር</div>
-<button class="deposit-btn" onclick="openModal('depositModal')">+ ሙላ</button>
-<button class="withdraw-btn" onclick="openModal('withdrawModal')">ወጪ</button>
-<button class="admin-btn" onclick="openAdmin()">⚙️</button>
-</div>
-</header>
-
-<div class="controls-bar">
-<input type="text" id="searchInput" class="search-input" placeholder="🔍 ቡድን ወይም ሊግ ይፈልጉ..." oninput="renderMatches()">
-<div class="sport-pills">
-<button class="pill active" onclick="setSport('ALL', this)">🌍 ሁሉም</button>
-<button class="pill" onclick="setSport('FOOTBALL', this)">⚽ እግር ኳስ</button>
-<button class="pill" onclick="setSport('BASKETBALL', this)">🏀 ቅርጫት ኳስ</button>
-<button class="pill" onclick="setSport('TENNIS', this)">🎾 ቴኒስ</button>
-</div>
-</div>
-
-<div class="tabs">
-<div class="tab active" onclick="setTab('LIVE', this)"><span class="live-dot"></span>LIVE (<span id="liveCount">0</span>)</div>
-<div class="tab" onclick="setTab('ALL', this)">ሁሉም (<span id="allCount">0</span>)</div>
-<div class="tab" onclick="setTab('UPCOMING', this)">የሚመጡ</div>
-<div class="tab" onclick="openHistory()">📋 ቲኬቶቼ (<span id="histCount">0</span>)</div>
-</div>
-
-<div class="live-status-strip">
-<span>⚡ የቀጥታ ውጤት እና ኦድ በየ15 ሰከንዱ ይታደሳል</span>
-<span id="liveClock">LIVE</span>
-</div>
-
-<div class="matches-container" id="matchesContainer">
-<div class="loader">የቀጥታ (LIVE) እና የዓለም ጨዋታዎችን በማምጣት ላይ...</div>
-</div>
-
-<div class="bottom-bar" onclick="openSlip()">
-<div><span class="badge-count" id="slipCount">0</span> የውርርድ ቲኬት</div>
-<div>ጠቅላላ ኦድ: <span id="totalOddDisplay">1.00</span> ▲</div>
-</div>
-
-<!-- Bet Slip Modal -->
-<div class="modal-overlay" id="slipModal">
-<div class="slip-drawer">
-<div class="slip-header">
-<h3>የውርርድ ቲኬት (Bet Slip)</h3>
-<div>
-<button class="close-btn" style="margin-right:6px;color:#ff5252;" onclick="clearSlip()">አጽዳ</button>
-<button class="close-btn" onclick="closeModal('slipModal')">✕</button>
-</div>
-</div>
-<div id="slipItems"></div>
-<div class="stake-box" id="stakeSection">
-<div class="quick-stakes">
-<button class="q-btn" onclick="setStake(20)">20 ብር</button>
-<button class="q-btn" onclick="setStake(50)">50 ብር</button>
-<button class="q-btn" onclick="setStake(100)">100 ብር</button>
-<button class="q-btn" onclick="setStake(500)">500 ብር</button>
-</div>
-<div class="stake-row">
-<span>የሚመደብ ብር:</span>
-<input type="number" id="stakeInput" class="stake-input" value="50" min="5" oninput="updateSlipUI()">
-</div>
-<div class="stake-row"><span>ጠቅላላ ኦድ:</span><strong id="modalTotalOdd">1.00</strong></div>
-<div class="stake-row"><span>ቦነስ (5%):</span><strong id="bonusDisplay" style="color:var(--gold);">0.00 ብር</strong></div>
-<div class="stake-row" style="font-size:15px;color:var(--vamos-green);">
-<span>አሸናፊ ክፍያ:</span><strong id="potentialWin">0.00 ብር</strong>
-</div>
-<button class="place-bet-btn" onclick="placeBet()">ውርርዱን አረጋግጥ (PLACE BET)</button>
-</div>
-</div>
-</div>
-
-<!-- Telebirr Deposit Modal -->
-<div class="modal-overlay" id="depositModal">
-<div class="slip-drawer">
-<div class="slip-header">
-<h3>በቴሌብር ሂሳብ መሙያ (Deposit)</h3>
-<button class="close-btn" onclick="closeModal('depositModal')">✕</button>
-</div>
-<div class="telebirr-box">
-<div style="font-size:12px;color:var(--text-muted);">በቴሌብር ወደዚህ ቁጥር ብር ይላኩ፦</div>
-<div style="font-size:22px;font-weight:900;color:#fff;margin:5px 0;">0907075069</div>
-<button class="copy-num-btn" onclick="copyTelebirr()">📋 ቁጥሩን ኮፒ አድርግ</button>
-</div>
-<input type="number" id="depAmount" class="form-input" placeholder="የላኩት የብር መጠን (ለምሳሌ: 100)">
-<input type="text" id="depPhone" class="form-input" placeholder="የእርስዎ ቴሌብር ስልክ ቁጥር (09...)">
-<input type="text" id="depRef" class="form-input" placeholder="የቴሌብር Transaction ID (ማረጋገጫ ኮድ)">
-<button class="place-bet-btn" onclick="submitDeposit()">✅ ክፍያውን አረጋግጥ (Submit Deposit)</button>
-</div>
-</div>
-
-<!-- Telebirr Withdraw Modal -->
-<div class="modal-overlay" id="withdrawModal">
-<div class="slip-drawer">
-<div class="slip-header">
-<h3>በቴሌብር ገንዘብ ማውጫ (Withdraw)</h3>
-<button class="close-btn" onclick="closeModal('withdrawModal')">✕</button>
-</div>
-<input type="number" id="withAmount" class="form-input" placeholder="ማውጣት የሚፈልጉት ብር (ዝቅተኛ 50 ብር)">
-<input type="text" id="withPhone" class="form-input" placeholder="ብሩ የሚላክበት የቴሌብር ስልክ ቁጥር (09...)">
-<input type="text" id="withName" class="form-input" placeholder="የቴሌብር አካውንት ስም">
- <script>
-const ADMIN_PHONE = "0907075069";
-const ADMIN_PIN = "1234";
-
-let balance = parseFloat(localStorage.getItem('vamos_bal'));
-if (isNaN(balance)) balance = 0.00;
-let betHistory = JSON.parse(localStorage.getItem('vamos_hist')) || [];
-let transactions = JSON.parse(localStorage.getItem('vamos_tx')) || [];
-let allMatches = [];
-let slip = [];
-let expandedIds = new Set();
-let currentSport = 'ALL';
-let currentTab = 'LIVE';
-
-document.getElementById('balanceDisplay').innerText = balance.toFixed(2);
-document.getElementById('histCount').innerText = betHistory.length;
-
-function openModal(id) { document.getElementById(id).classList.add('open'); }
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-
-function copyTelebirr() {
-navigator.clipboard.writeText(ADMIN_PHONE);
-alert("የቴሌብር ቁጥር 0907075069 ኮፒ ተደርጓል!");
-}
-
-function submitDeposit() {
-const amt = parseFloat(document.getElementById('depAmount').value);
-const phone = document.getElementById('depPhone').value.trim();
-const ref = document.getElementById('depRef').value.trim();
-if (!amt || amt < 10) return alert("ዝቅተኛው ማስገቢያ 10 ብር ነው!");
-if (!phone || !ref) return alert("እባክዎ ስልክ ቁጥር እና የቴሌብር Transaction ID ያስገቡ!");
-
-transactions.unshift({
-id: 'DEP-' + Date.now().toString().slice(-5),
-type: 'DEPOSIT',
-amount: amt,
-phone: phone,
-ref: ref,
-status: 'በመጠባበቅ ላይ (Pending)',
-date: new Date().toLocaleString()
-});
-localStorage.setItem('vamos_tx', JSON.stringify(transactions));
-alert("✅ የቴሌብር ክፍያ ጥያቄዎ ለ 0907075069 ተልኳል! እንደተረጋገጠ ሂሳብዎ ላይ ይገባል።");
-document.getElementById('depAmount').value = '';
-document.getElementById('depRef').value = '';
-closeModal('depositModal');
-}
-
-function submitWithdraw() {
-const amt = parseFloat(document.getElementById('withAmount').value);
-const phone = document.getElementById('withPhone').value.trim();
-const name = document.getElementById('withName').value.trim();
-if (!amt || amt < 50) return alert("ዝቅተኛው ማውጫ 50 ብር ነው!");
-if (amt > balance) return alert("በቂ ሂሳብ የለዎትም!");
-if (!phone || !name) return alert("እባክዎ የቴሌብር ስልክ ቁጥር እና ስም ያስገቡ!");
-
-balance -= amt;
-localStorage.setItem('vamos_bal', balance);
-document.getElementById('balanceDisplay').innerText = balance.toFixed(2);
-
-transactions.unshift({
-id: 'WTH-' + Date.now().toString().slice(-5),
-type: 'WITHDRAW',
-amount: amt,
-phone: phone,
-ref: name,
-status: 'በመላክ ላይ (Pending)',
-date: new Date().toLocaleString()
-});
-localStorage.setItem('vamos_tx', JSON.stringify(transactions));
-alert("✅ የገንዘብ ማውጫ ጥያቄዎ ተመዝግቧል! ከ 0907075069 በቴሌብር ይላክልዎታል።");
-closeModal('withdrawModal');
-}
-
-function openAdmin() {
-const pin = prompt("የአድሚን ሚስጥር ቁጥር (PIN) ያስገቡ:");
-if (pin !== ADMIN_PIN) return alert("የተሳሳተ PIN!");
-renderAdmin();
-openModal('adminModal');
-}
-
-function renderAdmin() {
-const box = document.getElementById('adminContent');
-let html = `<h4 style="color:var(--gold);margin-bottom:8px;">የቴሌብር ክፍያዎች (0907075069)</h4>`;
-if (transactions.length === 0) {
-html += `<p style="color:var(--text-muted);font-size:12px;margin-bottom:12px;">ምንም የክፍያ ጥያቄ የለም።</p>`;
-} else {
-html += transactions.map((tx, i) => `
-<div class="history-card">
-<div><strong>${tx.type}</strong>: ${tx.amount} ብር | ስልክ: ${tx.phone}</div>
-<div>Ref/ስም: <strong>${tx.ref}</strong> | ሁኔታ: ${tx.status}</div>
-${tx.status.includes('Pending') ? `
-<div style="margin-top:6px;display:flex;gap:6px;">
-<button class="deposit-btn" onclick="approveTx(${i})">✅ አጽድቅ (Approve)</button>
-<button class="deposit-btn" style="background:var(--live-red);" onclick="rejectTx(${i})">✕ ሰርዝ</button>
-</div>` : ''}
-</div>`).join('');
-}
-
-html += `<h4 style="color:var(--gold);margin:12px 0 8px;">የተወራረዱ ቲኬቶች ውሳኔ</h4>`;
-if (betHistory.length === 0) {
-html += `<p style="color:var(--text-muted);font-size:12px;">ምንም ቲኬት የለም።</p>`;
-} else {
-html += betHistory.map((t, i) => `
-<div class="history-card">
-<div><strong>${t.id}</strong> | መደብ: ${t.stake} ብር | ክፍያ: ${t.win} ብር</div>
-<div>ሁኔታ: <strong>${t.status}</strong></div>
-${t.status.includes('LIVE') ? `
-<div style="margin-top:6px;display:flex;gap:6px;">
-<button class="deposit-btn" onclick="settleTicket(${i}, true)">🏆 አሸንፏል (Won)</button>
-<button class="deposit-btn" style="background:var(--live-red);" onclick="settleTicket(${i}, false)">❌ ተሸንፏል (Lost)</button>
-</div>` : ''}
-</div>`).join('');
-}
-box.innerHTML = html;
-}
-
-function approveTx(idx) {
-const tx = transactions[idx];
-tx.status = 'ተረጋግጧል (Approved)';
-if (tx.type === 'DEPOSIT') {
-balance += tx.amount;
-localStorage.setItem('vamos_bal', balance);
-document.getElementById('balanceDisplay').innerText = balance.toFixed(2);
-}
-localStorage.setItem('vamos_tx', JSON.stringify(transactions));
-renderAdmin();
-}
-
-function rejectTx(idx) {
-transactions[idx].status = 'ተሰርዟል (Rejected)';
-localStorage.setItem('vamos_tx', JSON.stringify(transactions));
-renderAdmin();
-}
-
-function settleTicket(idx, won) {
-const t = betHistory[idx];
-if (won) {
-t.status = '🏆 አሸንፏል (WON)';
-balance += parseFloat(t.win);
-localStorage.setItem('vamos_bal', balance);
-document.getElementById('balanceDisplay').innerText = balance.toFixed(2);
-} else {
-t.status = '❌ ተሸንፏል (LOST)';
-}
-localStorage.setItem('vamos_hist', JSON.stringify(betHistory));
-renderAdmin();
-}
-
-function generateOdds(home, away, sport) {
-let hash = 0;
-const str = home + away;
-for (let i = 0; i < str.length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash);
-const r1 = (Math.abs(hash % 180) / 100);
-const r2 = (Math.abs((hash >> 3) % 190) / 100);
-const o1 = +(1.35 + r1).toFixed(2);
-const o2 = +(1.45 + r2).toFixed(2);
-const ox = +(2.95 + ((r1 + r2) / 3)).toFixed(2);
-const dc1x = +(1 + (o1 * ox) / (o1 + ox + 1.8)).toFixed(2);
-const dc12 = +(1 + (o1 * o2) / (o1 + o2 + 1.5)).toFixed(2);
-const dcx2 = +(1 + (ox * o2) / (ox + o2 + 1.8)).toFixed(2);
-
-return {
-main: sport === 'TENNIS'
-? [{ label: '1', val: o1, dir: '' }, { label: '2', val: o2, dir: '' }]
-: [{ label: '1', val: o1, dir: '' }, { label: 'X', val: ox, dir: '' }, { label: '2', val: o2, dir: '' }],
-doubleChance: [{ label: '1X', val: dc1x }, { label: '12', val: dc12 }, { label: 'X2', val: dcx2 }],
-ggNg: [
-{ label: 'GG (ሁለቱም ያገባሉ)', val: +(1.62 + (r1 % 0.5)).toFixed(2) },
-{ label: 'NG (አያገቡም)', val: +(1.95 + (r2 % 0.5)).toFixed(2) }
-],
-goalsOU: [
-{ label: 'Over 1.5', val: +(1.22 + (r1 % 0.25)).toFixed(2) },
-{ label: 'Under 1.5', val: +(3.40 + (r2 % 0.8)).toFixed(2) },
-{ label: 'Over 2.5', val: +(1.75 + (r1 % 0.45)).toFixed(2) },
-{ label: 'Under 2.5', val: +(1.95 + (r2 % 0.45)).toFixed(2) },
-{ label: 'Over 3.5', val: +(2.85 + (r1 % 0.7)).toFixed(2) },
-{ label: 'Under 3.5', val: +(1.35 + (r2 % 0.25)).toFixed(2) }
-],
-cards: [
-{ label: 'Yellow Over 3.5', val: +(1.72 + (r1 % 0.35)).toFixed(2) },
-{ label: 'Yellow Under 3.5', val: +(1.98 + (r2 % 0.35)).toFixed(2) },
-{ label: 'Yellow Over 4.5', val: +(2.35 + (r1 % 0.5)).toFixed(2) },
-{ label: 'Yellow Under 4.5', val: +(1.52 + (r2 % 0.25)).toFixed(2) },
-{ label: 'Red Card: YES', val: +(4.20 + (r1 % 1.2)).toFixed(2) },
-{ label: 'Red Card: NO', val: +(1.18 + (r2 % 0.12)).toFixed(2) }
-],
-corners: [
-{ label: 'Corners Over 8.5', val: +(1.58 + (r1 % 0.3)).toFixed(2) },
-{ label: 'Corners Under 8.5', val: +(2.20 + (r2 % 0.4)).toFixed(2) },
-{ label: 'Corners Over 9.5', val: +(1.88 + (r1 % 0.35)).toFixed(2) },
-{ label: 'Corners Under 9.5', val: +(1.82 + (r2 % 0.35)).toFixed(2) }
-],
-halves: [
-{ label: '1st Half: 1', val: +(o1 + 0.55).toFixed(2) },
-{ label: '1st Half: X', val: +(2.10 + (r1 % 0.3)).toFixed(2) },
-{ label: '1st Half: 2', val: +(o2 + 0.60).toFixed(2) },
-{ label: '2nd Half: 1', val: +(o1 + 0.40).toFixed(2) },
-{ label: '2nd Half: X', val: +(2.35 + (r2 % 0.3)).toFixed(2) },
-{ label: '2nd Half: 2', val: +(o2 + 0.45).toFixed(2) }
-],
-extras: [
-{ label: 'Handicap 1 (-1.5)', val: +(o1 + 1.15).toFixed(2) },
-{ label: 'Handicap 2 (+1.5)', val: +(1.40 + (r2 % 0.3)).toFixed(2) },
-{ label: '1st Goal: Home', val: +(1.65 + (r1 % 0.4)).toFixed(2) },
-{ label: '1st Goal: Away', val: +(2.05 + (r2 % 0.5)).toFixed(2) },
-{ label: 'Goals: Odd (ጎዶሎ)', val: 1.90 },
-{ label: 'Goals: Even (ሙሉ)', val: 1.85 }
-],
-correctScore: [
-{ label: 'Score 1-0', val: +(6.50 + r1).toFixed(2) },
-{ label: 'Score 2-1', val: +(8.00 + r2).toFixed(2) },
-{ label: 'Score 1-1', val: +(6.00 + r1).toFixed(2) },
-{ label: 'Score 2-0', val: +(7.50 + r2).toFixed(2) },
-{ label: 'Score 0-1', val: +(8.50 + r1).toFixed(2) },
-{ label: 'Score 0-0', val: +(9.50 + r2).toFixed(2) }
-]
-};
-}
-async function loadGlobalMatches() {
-const endpoints = [
-{ url: 'https://espn.com', sport: 'FOOTBALL', league: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League' },
-{ url: 'https://espn.com', sport: 'FOOTBALL', league: '🇪🇸 La Liga' },
-{ url: 'https://espn.com', sport: 'FOOTBALL', league: '🇮🇹 Serie A' },
-{ url: 'https://espn.com', sport: 'FOOTBALL', league: '🇩🇪 Bundesliga' },
-{ url: 'https://espn.com', sport: 'FOOTBALL', league: '🇫🇷 Ligue 1' },
-{ url: 'https://espn.com', sport: 'FOOTBALL', league: '🇪🇺 Champions League' },
-{ url: 'https://espn.com', sport: 'BASKETBALL', league: '🇺🇸 NBA Basketball' }
-];
-
-let fetched = [];
-try {
-const responses = await Promise.allSettled(endpoints.map(ep => fetch(ep.url).then(r => r.json())));
-responses.forEach((res, idx) => {
-if (res.status === 'fulfilled' && res.value && res.value.events) {
-const ep = endpoints[idx];
-res.value.events.forEach(ev => {
-const comp = ev.competitions[0];
-const homeObj = comp.competitors.find(c => c.homeAway === 'home');
-const awayObj = comp.competitors.find(c => c.homeAway === 'away');
-const home = homeObj ? homeObj.team.shortDisplayName : 'Home';
-const away = awayObj ? awayObj.team.shortDisplayName : 'Away';
-const homeScore = parseInt(homeObj ? homeObj.score : '0', 10);
-const awayScore = parseInt(awayObj ? awayObj.score : '0', 10);
-const state = ev.status.type.state;
-const statusText = ev.status.type.shortDetail;
-
-if (state !== 'post') {
-fetched.push({
-id: ev.id,
-sport: ep.sport,
-league: ep.league,
-home: home,
-away: away,
-homeScore: homeScore,
-awayScore: awayScore,
-isLive: state === 'in',
-minute: 0,
-timeText: statusText,
-fromApi: true,
-odds: generateOdds(home, away, ep.sport)
-});
-}
-});
-}
-});
-} catch (e) {}
-
-const activeLivePool = [
-{ id: 'eth1', sport: 'FOOTBALL', league: '🇪🇹 Ethiopian Premier League', home: 'Saint George', away: 'Ethiopian Coffee', homeScore: 1, awayScore: 1, isLive: true, minute: 64, timeText: "64'", odds: generateOdds('Saint George', 'Ethiopian Coffee', 'FOOTBALL') },
-{ id: 'pl1', sport: 'FOOTBALL', league: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League', home: 'Arsenal', away: 'Liverpool', homeScore: 2, awayScore: 1, isLive: true, minute: 72, timeText: "72'", odds: generateOdds('Arsenal', 'Liverpool', 'FOOTBALL') },
-{ id: 'll1', sport: 'FOOTBALL', league: '🇪🇸 La Liga', home: 'Real Madrid', away: 'FC Barcelona', homeScore: 1, awayScore: 2, isLive: true, minute: 53, timeText: "53'", odds: generateOdds('Real Madrid', 'FC Barcelona', 'FOOTBALL') },
-{ id: 'ucl1', sport: 'FOOTBALL', league: '🇪🇺 Champions League', home: 'Bayern Munich', away: 'Manchester City', homeScore: 0, awayScore: 0, isLive: true, minute: 38, timeText: "38'", odds: generateOdds('Bayern Munich', 'Manchester City', 'FOOTBALL') },
-{ id: 'ten1', sport: 'TENNIS', league: '🎾 ATP World Tour', home: 'Carlos Alcaraz', away: 'Jannik Sinner', homeScore: 1, awayScore: 0, isLive: true, minute: 0, timeText: 'Set 2 • 4-3', odds: generateOdds('Carlos Alcaraz', 'Jannik Sinner', 'TENNIS') },
-{ id: 'nba1', sport: 'BASKETBALL', league: '🇺🇸 NBA Live', home: 'LA Lakers', away: 'Golden State Warriors', homeScore: 88, awayScore: 84, isLive: true, minute: 0, timeText: 'Q3 04:12', odds: generateOdds('LA Lakers', 'Golden State Warriors', 'BASKETBALL') },
-{ id: 'eth2', sport: 'FOOTBALL', league: '🇪🇹 Ethiopian Premier League', home: 'Fasil Kenema', away: 'Bahir Dar Kenema', homeScore: 0, awayScore: 0, isLive: false, minute: 0, timeText: 'ዛሬ 10:00', odds: generateOdds('Fasil Kenema', 'Bahir Dar Kenema', 'FOOTBALL') }
-];
-
-const merged = [...fetched];
-activeLivePool.forEach(item => {
-if (!merged.some(m => m.home === item.home && m.away === item.away)) merged.push(item);
-});
-
-allMatches = merged;
-document.getElementById('liveCount').innerText = allMatches.filter(m => m.isLive).length;
-document.getElementById('allCount').innerText = allMatches.length;
-renderMatches();
-}
-
-setInterval(() => {
-document.getElementById('liveClock').innerText = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-allMatches.forEach(m => {
-if (m.isLive) {
-if (!m.fromApi && m.sport === 'FOOTBALL' && m.minute < 90) {
-m.minute += 1;
-m.timeText = m.minute + "'";
-}
-m.odds.main.forEach(o => {
-const delta = (Math.random() - 0.5) * 0.08;
-const nextVal = Math.max(1.08, +(o.val + delta).toFixed(2));
-o.dir = nextVal > o.val ? 'odd-up' : (nextVal < o.val ? 'odd-down' : '');
-o.val = nextVal;
-});
-}
-});
-renderMatches();
-}, 15000);
-
-function setSport(sport, el) {
-currentSport = sport;
-document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
-el.classList.add('active');
-renderMatches();
-}
-
-function setTab(tab, el) {
-currentTab = tab;
-document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-el.classList.add('active');
-renderMatches();
-}
-
-function isSelected(matchId, marketName, label) {
-return slip.some(s => s.matchId === matchId && s.market === marketName && s.pick === label);
-}
-
-function togglePick(matchId, matchTitle, marketName, label, odd) {
-const existingIdx = slip.findIndex(s => s.matchId === matchId);
-if (existingIdx > -1) {
-const samePick = slip[existingIdx].market === marketName && slip[existingIdx].pick === label;
-slip.splice(existingIdx, 1);
-if (!samePick) slip.push({ matchId: matchId, matchTitle: matchTitle, market: marketName, pick: label, odd: odd });
-} else {
-slip.push({ matchId: matchId, matchTitle: matchTitle, market: marketName, pick: label, odd: odd });
-}
-updateSlipUI();
-renderMatches();
-}
-
-function renderOddButtons(match, marketName, list, gridClass) {
-return `<div class="${gridClass}">` + list.map(item => {
-const sel = isSelected(match.id, marketName, item.label) ? 'selected' : '';
-const safeTitle = `${match.home} vs ${match.away}`.replace(/'/g, "");
-return `<button class="odd-btn ${sel}" onclick="togglePick('${match.id}', '${safeTitle}', '${marketName}', '${item.label}', ${item.val})"><span>${item.label}</span><span class="${item.dir || ''}">${item.val.toFixed(2)}</span></button>`;
-}).join('') + `</div>`;
-}
-
-function toggleExtra(id) {
-expandedIds.has(id) ? expandedIds.delete(id) : expandedIds.add(id);
-const el = document.getElementById('extra-' + id);
-if (el) el.classList.toggle('open');
-}
-
-function renderMatches() {
-const container = document.getElementById('matchesContainer');
-const q = document.getElementById('searchInput').value.toLowerCase();
-
-const filtered = allMatches.filter(m => {
-if (currentSport !== 'ALL' && m.sport !== currentSport) return false;
-if (currentTab === 'LIVE' && !m.isLive) return false;
-if (currentTab === 'UPCOMING' && m.isLive) return false;
-if (q && !(`${m.home} ${m.away} ${m.league}`.toLowerCase().includes(q))) return false;
-return true;
-});
-
-if (filtered.length === 0) {
-container.innerHTML = `<div class="loader" style="color:var(--text-muted);">ምንም ጨዋታ አልተገኘም።</div>`;
-return;
-}
-
-container.innerHTML = filtered.map(m => {
-const isFootball = m.sport === 'FOOTBALL';
-const isOpen = expandedIds.has(m.id) ? 'open' : '';
-return `<div class="match-card ${m.isLive ? 'is-live-card' : ''}">
-<div class="match-meta"><span>${m.league}</span><span class="${m.isLive ? 'live-badge' : ''}">${m.isLive ? '● LIVE ' + m.timeText : m.timeText}</span></div>
-<div class="teams-row">
-<div class="team-names"><div>${m.home}</div><div>${m.away}</div></div>
-<div class="match-score">${m.isLive ? `<div>${m.homeScore}</div><div>${m.awayScore}</div>` : 'VS'}</div>
-</div>
-${renderOddButtons(m, '1X2', m.odds.main, m.odds.main.length === 2 ? 'market-grid-2' : 'market-grid-3')}
-<button class="more-markets-btn" onclick="toggleExtra('${m.id}')">+ ሁሉም ምርጫዎች (Double Chance, GG, Cards, Corners, 1st/2nd Half) ▼</button>
-<div class="extra-markets ${isOpen}" id="extra-${m.id}">
-${isFootball ? `
-<div class="market-group"><div class="market-title">Double Chance</div>${renderOddButtons(m, 'Double Chance', m.odds.doubleChance, 'market-grid-3')}</div>
-<div class="market-group"><div class="market-title">GG / NG</div>${renderOddButtons(m, 'GG/NG', m.odds.ggNg, 'market-grid-2')}</div>
-<div class="market-group"><div class="market-title">Over / Under Goals</div>${renderOddButtons(m, 'Goals O/U', m.odds.goalsOU, 'market-grid-2')}</div>
-<div class="market-group"><div class="market-title">🟨 Yellow & 🟥 Red Cards</div>${renderOddButtons(m, 'Cards', m.odds.cards, 'market-grid-2')}</div>
-<div class="market-group"><div class="market-title">🚩 Corners</div>${renderOddButtons(m, 'Corners', m.odds.corners, 'market-grid-2')}</div>
-<div class="market-group"><div class="market-title">1st Half & 2nd Half</div>${renderOddButtons(m, 'Halves', m.odds.halves, 'market-grid-3')}</div>
-<div class="market-group"><div class="market-title">Handicap, 1st Goal & Odd/Even</div>${renderOddButtons(m, 'Specials', m.odds.extras, 'market-grid-2')}</div>
-<div class="market-group"><div class="market-title">Correct Score</div>${renderOddButtons(m, 'Correct Score', m.odds.correctScore, 'market-grid-3')}</div>
-` : `
-<div class="market-group"><div class="market-title">Total Points O/U</div>${renderOddButtons(m, 'Total O/U', m.odds.goalsOU.slice(0,4), 'market-grid-2')}</div>
-<div class="market-group"><div class="market-title">Handicap & Odd/Even</div>${renderOddButtons(m, 'Specials', m.odds.extras, 'market-grid-2')}</div>
-`}
-</div></div>`;
-}).join('');
-}
-
-function updateSlipUI() {
-document.getElementById('slipCount').innerText = slip.length;
-const totalOdd = slip.reduce((acc, item) => acc * item.odd, 1);
-document.getElementById('totalOddDisplay').innerText = totalOdd.toFixed(2);
-
-const slipItems = document.getElementById('slipItems');
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VamosBet Pro - Live & Sports Betting</title>
+    <style>
+        :root {
+            --bg-dark: #0f1419;
+            --bg-panel: #192129;
+            --bg-card: #222d38;
+            --bg-hover: #2c3a47;
+            --primary-green: #00c853;
+            --primary-dark-green: #009624;
+            --accent-yellow: #ffd600;
+            --live-red: #ff1744;
+            --text-main: #ffffff;
+            --text-muted: #90a4ae;
+            --border-color: #2e3b47;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            padding-bottom: 80px;
+        }
+        /* Top Header */
+        header {
+            background: linear-gradient(90deg, #0b1a12 0%, #152b1e 100%);
+            border-bottom: 2px solid var(--primary-green);
+            padding: 12px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .logo {
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            color: var(--text-main);
+        }
+        .logo span {
+            color: var(--primary-green);
+        }
+        .wallet-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-card);
+            padding: 6px 12px;
+            border-radius: 20px;
+            border: 1px solid var(--primary-green);
+            font-size: 13px;
+            font-weight: bold;
+        }
+        .wallet-amount {
+            color: var(--accent-yellow);
+        }
+        .btn-deposit {
+            background: var(--primary-green);
+            color: #000;
+            border: none;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        /* Navigation Tabs */
+        .nav-bar {
+            display: flex;
+            background: var(--bg-panel);
+            overflow-x: auto;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .nav-item {
+            padding: 12px 16px;
+            color: var(--text-muted);
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+            white-space: nowrap;
+            border-bottom: 3px solid transparent;
+            transition: 0.2s;
+        }
+        .nav-item.active {
+            color: var(--primary-green);
+            border-bottom: 3px solid var(--primary-green);
+            background: rgba(0, 200, 83, 0.08);
+        }
+        .live-badge {
+            background: var(--live-red);
+            color: white;
+            font-size: 10px;
+            padding: 2px 5px;
+            border-radius: 4px;
+            margin-left: 4px;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.4; }
+            100% { opacity: 1; }
+        }
