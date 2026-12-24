@@ -33,3 +33,106 @@ body {
   overflow-x: hidden;
 }
 
+/* ማራኪ ዳራ እና ደማቅ አረንጓዴ ቁጥሮች */
+body {
+  background: radial-gradient(circle at top, #252136 0%, #14121c 100%);
+}
+.odd-val {
+  color: #00ff66;
+  font-weight: 900;
+  font-size: 16px;
+  text-shadow: 0 0 8px rgba(0, 255, 102, 0.4);
+}
+.odd-btn.selected .odd-val {
+  color: #ffffff;
+  text-shadow: none;
+}
+
+/* Header & Top Nav */
+.header {
+  background: var(--bg-header);
+  height: 54px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.menu-btn {
+  background: none;
+  border: none;
+  color: #00ff66;
+  font-size: 24px;
+  cursor: pointer;
+}
+.logo {
+  font-size: 20px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.5px;
+}
+.logo span {
+  color: #00ff66;
+}
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-wallet {
+  background: #2e2a3d;
+  border: 1px solid #00ff66;
+  color: #00ff66;
+  padding: 6px 8px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.btn-reg {
+  background: var(--green);
+  border: none;
+  color: #fff;
+  padding: 7px 11px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* Top Icon Bar */
+.top-cats {
+  display: flex;
+  background: #211e2c;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+.cat-item {
+  flex: 1;
+  min-width: 68px;
+  text-align: center;
+  padding: 10px 4px;
+  font-size: 10px;
+  font-weight: bold;
+  color: var(--text-gray);
+  border-right: 1px solid var(--border);
+  cursor: pointer;
+}
+.cat-item.active {
+  color: #00ff66;
+  background: #2b273a;
+  border-bottom: 2px solid #00ff66;
+}
+.cat-icon {
+  font-size: 16px;
+  display: block;
+  margin-bottom: 3px;
+}
