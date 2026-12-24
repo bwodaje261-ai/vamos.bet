@@ -3,266 +3,40 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vamos Bet - ስፖርት ውርርድ</title>
+    <title>Vamos Bet - Desktop & Mobile Live Sportsbook</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
-        body { background-color: #121619; color: #ffffff; padding-bottom: 80px; }
+        body { background-color: #121619; color: #fff; padding-bottom: 80px; }
         
-        /* የላይኛው ማውጫ (Header) */
-        header { background-color: #1b2228; padding: 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #00a859; position: sticky; top: 0; z-index: 100; }
+        /* Header */
+        header { background: #1b2228; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #00a859; position: sticky; top: 0; z-index: 100; }
         .logo { font-size: 22px; font-weight: bold; color: #00e676; letter-spacing: 1px; }
-        .logo span { color: #ffffff; }
-        .balance-box { background: #263038; padding: 6px 12px; border-radius: 5px; font-size: 14px; border: 1px solid #00a859; }
-        .balance-amount { color: #00e676; font-weight: bold; }
+        .logo span { color: #fff; }
+        .balance-box { background: #263038; padding: 6px 14px; border-radius: 5px; font-size: 14px; border: 1px solid #00a859; }
 
-        /* የሊጎች ማውጫ */
-        .leagues-bar { display: flex; overflow-x: auto; background: #181e24; padding: 10px; gap: 10px; border-bottom: 1px solid #2c353d; }
-        .league-btn { background: #263038; color: #ccc; border: none; padding: 8px 15px; border-radius: 20px; white-space: nowrap; cursor: pointer; font-size: 13px; }
-        .league-btn.active { background: #00a859; color: #fff; font-weight: bold; }
+        /* API Connection Bar */
+        .api-bar { background: #181e24; padding: 10px 20px; display: flex; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid #2c353d; align-items: center; }
+        .api-bar input { flex: 1; min-width: 220px; padding: 8px 12px; border-radius: 4px; border: 1px solid #38444f; background: #263038; color: #fff; font-size: 13px; }
+        .api-bar select { padding: 8px; border-radius: 4px; border: 1px solid #38444f; background: #263038; color: #fff; font-size: 13px; }
+        .api-bar button { background: #00a859; color: #fff; border: none; padding: 8px 16px; border-radius: 4px; font-size: 13px; cursor: pointer; font-weight: bold; }
+        .api-bar button:hover { background: #00c853; }
 
-        /* የጨዋታዎች ዝርዝር */
-        .container { padding: 10px; max-width: 600px; margin: auto; }
-        .match-card { background: #1e262d; border-radius: 8px; padding: 12px; margin-bottom: 12px; border-left: 4px solid #00a859; }
-        .match-header { display: flex; justify-content: space-between; font-size: 12px; color: #9aa5b1; margin-bottom: 8px; }
-        .teams { font-size: 15px; font-weight: bold; margin-bottom: 10px; display: flex; justify-content: space-between; }
+        /* Tabs */
+        .tabs { display: flex; background: #181e24; border-bottom: 1px solid #2c353d; padding: 0 10px; }
+        .tab-btn { padding: 12px 20px; background: none; border: none; color: #9aa5b1; font-weight: bold; cursor: pointer; font-size: 14px; }
+        .tab-btn.active { color: #00e676; border-bottom: 3px solid #00e676; }
+        .live-dot { height: 8px; width: 8px; background-color: #ff1744; border-radius: 50%; display: inline-block; margin-right: 6px; animation: blink 1s infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* Main Layout (Desktop & Mobile) */
+        .main-layout { display: flex; max-width: 1200px; margin: 15px auto; gap: 20px; padding: 0 15px; align-items: flex-start; }
+        .matches-column { flex: 1; width: 100%; }
         
-        /* ኦዶች (Odds Buttons) */
-        .odds-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-        .odd-btn { background: #2a343d; border: 1px solid #38444f; color: #fff; padding: 10px 5px; border-radius: 5px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-size: 13px; transition: 0.2s; }
-        .odd-btn span.label { color: #9aa5b1; font-size: 12px; }
-        .odd-btn span.val { font-weight: bold; color: #00e676; }
-        .odd-btn.selected { background: #00a859; border-color: #00e676; }
-        .odd-btn.selected span.label, .odd-btn.selected span.val { color: #ffffff; }
-        /* የታችኛው ቲኬት (Bet Slip Bar & Modal) */
-        .betslip-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #00a859; color: #fff; padding: 15px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; cursor: pointer; z-index: 200; box-shadow: 0 -2px 10px rgba(0,0,0,0.5); }
-        .badge { background: #121619; color: #00e676; padding: 3px 9px; border-radius: 50%; margin-right: 8px; }
+        /* Match Cards */
+        .match-card { background: #1e262d; border-radius: 8px; padding: 14px; margin-bottom: 14px; border-left: 4px solid #00a859; }
+        .match-card.is-live { border-left-color: #ff1744; }
+        .match-meta { display: flex; justify-content: space-between; font-size: 12px; color: #9aa5b1; margin-bottom: 6px; }
+        .live-badge { background: #ff1744; color: #fff; padding: 2px 7px; border-radius: 3px; font-weight: bold; font-size: 11px; }
+        .teams-row { display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: bold; margin-bottom: 12px; }
+        .score-box { background: #121619; color: #00e676; padding: 3px 10px; border-radius: 4px; font-size: 13px; border: 1px solid #333; }
 
-        /* ቲኬቱ ሲከፈት የሚታይ ሳጥን */
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 300; justify-content: center; align-items: flex-end; }
-        .modal-content { background: #1e262d; width: 100%; max-width: 600px; border-radius: 15px 15px 0 0; padding: 20px; max-height: 85vh; overflow-y: auto; }
-        .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 10px; margin-bottom: 15px; }
-        .close-btn { background: none; border: none; color: #ff5252; font-size: 22px; cursor: pointer; }
-        
-        .slip-item { background: #263038; padding: 10px; border-radius: 6px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
-        .remove-item { color: #ff5252; cursor: pointer; font-weight: bold; margin-left: 10px; }
-        
-        .calc-box { background: #161c22; padding: 12px; border-radius: 8px; margin-top: 15px; }
-        .input-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-        .stake-input { width: 120px; padding: 8px; border-radius: 5px; border: 1px solid #00a859; background: #263038; color: #fff; font-size: 16px; text-align: right; }
-        .summary-row { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 14px; }
-        .win-amount { color: #00e676; font-size: 18px; font-weight: bold; }
-        .place-bet-btn { width: 100%; background: #00e676; color: #121619; border: none; padding: 14px; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; }
-        .place-bet-btn:disabled { background: #555; color: #888; cursor: not-allowed; }
-    </style>
-</head>
-<body>
-
-    <header>
-        <div class="logo">VAMOS<span>BET</span></div>
-        <div class="balance-box">ሂሳብ: <span class="balance-amount" id="userBalance">1000.00</span> ብር</div>
-    </header>
-
-    <div class="leagues-bar">
-        <button class="league-btn active" onclick="filterMatches('all', this)">ሁሉም ጨዋታዎች</button>
-        <button class="league-btn" onclick="filterMatches('EPL', this)">ፕሪሚየር ሊግ</button>
-        <button class="league-btn" onclick="filterMatches('LaLiga', this)">ላሊጋ</button>
-        <button class="league-btn" onclick="filterMatches('UCL', this)">ቻምፒዮንስ ሊግ</button>
-    </div>
-
-    <div class="container" id="matchesContainer">
-        <!-- ጨዋታዎች በ JavaScript እዚህ ይገባሉ -->
-    </div>
-
-      <!-- የታችኛው ቲኬት መክፈቻ -->
-    <div class="betslip-bar" onclick="openSlip()">
-        <div><span class="badge" id="slipCount">0</span> የውርርድ ቲኬት (Bet Slip)</div>
-        <div>ጠቅላላ ኦድ: <span id="barTotalOdd">1.00</span> ▲</div>
-    </div>
-
-    <!-- የቲኬት ዝርዝር ሳጥን (Modal) -->
-    <div class="modal" id="slipModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>የተመረጡ ጨዋታዎች</h3>
-                <button class="close-btn" onclick="closeSlip()">✖</button>
-            </div>
-            <div id="slipItemsList">
-                <p style="color:#888; text-align:center;">ምንም ጨዋታ አልመረጡም</p>
-            </div>
-
-            <div class="calc-box">
-                <div class="input-row">
-                    <label>የሚመድቡት ብር (Stake):</label>
-                    <input type="number" id="stakeInput" class="stake-input" value="50" min="10" oninput="calculateWin()">
-                </div>
-                <div class="summary-row">
-                    <span>ጠቅላላ ኦድ (Total Odds):</span>
-                    <span id="modalTotalOdd" style="font-weight:bold;">1.00</span>
-                </div>
-                <div class="summary-row">
-                    <span>ተቆራጭ ታክስ (15% VAT/Tax):</span>
-                    <span id="taxAmount" style="color:#ff8a80;">0.00 ብር</span>
-                </div>
-                <div class="summary-row" style="border-top:1px solid #333; padding-top:8px; margin-top:8px;">
-                    <span>ሊያሸንፉ የሚችሉት (Net Win):</span>
-                    <span class="win-amount" id="possibleWin">0.00 ብር</span>
-                </div>
-                <button class="place-bet-btn" id="placeBetBtn" onclick="placeBet()">ውርርዱን ቆርጥ (Place Bet)</button>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        let balance = 1000.00;
-        let betSlip = [];
-
-        const matches = [
-            { id: 1, league: 'EPL', time: 'ዛሬ 21:30', home: 'አርሰናል', away: 'ቼልሲ', odd1: 1.85, oddX: 3.60, odd2: 4.10 },
-            { id: 2, league: 'EPL', time: 'ዛሬ 23:00', home: 'ሊቨርፑል', away: 'ማን ሲቲ', odd1: 2.45, oddX: 3.50, odd2: 2.75 },
-            { id: 3, league: 'LaLiga', time: 'ነገ 22:00', home: 'ሪያል ማድሪድ', away: 'ባርሴሎና', odd1: 2.10, oddX: 3.70, odd2: 3.20 },
-            { id: 4, league: 'UCL', time: 'ነገ 23:00', home: 'ባየር ሙኒክ', away: 'ፒኤስጂ', odd1: 1.95, oddX: 3.80, odd2: 3.60 },
-            { id: 5, league: 'EPL', time: 'እሁድ 18:30', home: 'ማን ዩናይትድ', away: 'ቶተንሃም', odd1: 2.30, oddX: 3.55, odd2: 2.95 }
-        ];
-      
-        function renderMatches(filter = 'all') {
-            const container = document.getElementById('matchesContainer');
-            container.innerHTML = '';
-
-            const filtered = filter === 'all' ? matches : matches.filter(m => m.league === filter);
-
-            filtered.forEach(m => {
-                const is1 = betSlip.some(b => b.matchId === m.id && b.pick === '1');
-                const isX = betSlip.some(b => b.matchId === m.id && b.pick === 'X');
-                const is2 = betSlip.some(b => b.matchId === m.id && b.pick === '2');
-
-                container.innerHTML += `
-                    <div class="match-card">
-                        <div class="match-header">
-                            <span>⚽ ${m.league}</span>
-                            <span>🕒 ${m.time}</span>
-                        </div>
-                        <div class="teams">
-                            <span>${m.home} vs ${m.away}</span>
-                        </div>
-                        <div class="odds-group">
-                            <button class="odd-btn ${is1 ? 'selected' : ''}" onclick="toggleOdd(${m.id}, '1', ${m.odd1}, '${m.home} vs ${m.away}')">
-                                <span class="label">1</span>
-                                <span class="val">${m.odd1.toFixed(2)}</span>
-                            </button>
-                            <button class="odd-btn ${isX ? 'selected' : ''}" onclick="toggleOdd(${m.id}, 'X', ${m.oddX}, '${m.home} vs ${m.away}')">
-                                <span class="label">X</span>
-                                <span class="val">${m.oddX.toFixed(2)}</span>
-                            </button>
-                            <button class="odd-btn ${is2 ? 'selected' : ''}" onclick="toggleOdd(${m.id}, '2', ${m.odd2}, '${m.home} vs ${m.away}')">
-                                <span class="label">2</span>
-                                <span class="val">${m.odd2.toFixed(2)}</span>
-                            </button>
-                        </div>
-                    </div>
-                `;
-            });
-        }
-
-        function filterMatches(league, btn) {
-            document.querySelectorAll('.league-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            renderMatches(league);
-        }
-
-        function toggleOdd(matchId, pick, odd, matchName) {
-            const existingIndex = betSlip.findIndex(b => b.matchId === matchId);
-            if (existingIndex > -1) {
-                if (betSlip[existingIndex].pick === pick) {
-                    betSlip.splice(existingIndex, 1);
-                } else {
-                    betSlip[existingIndex] = { matchId, pick, odd, matchName };
-                }
-            } else {
-                betSlip.push({ matchId, pick, odd, matchName });
-            }
-            updateSlipUI();
-            const activeLeague = document.querySelector('.league-btn.active').innerText;
-            renderMatches(activeLeague === 'ሁሉም ጨዋታዎች' ? 'all' : activeLeague === 'ፕሪሚየር ሊግ' ? 'EPL' : activeLeague === 'ላሊጋ' ? 'LaLiga' : 'UCL');
-        }
-
-        function updateSlipUI() {
-            document.getElementById('slipCount').innerText = betSlip.length;
-            const list = document.getElementById('slipItemsList');
-            
-            if (betSlip.length === 0) {
-                list.innerHTML = '<p style="color:#888; text-align:center;">ምንም ጨዋታ አልመረጡም</p>';
-                document.getElementById('barTotalOdd').innerText = '1.00';
-                document.getElementById('modalTotalOdd').innerText = '1.00';
-                calculateWin();
-                return;
-            }
-
-            let totalOdd = 1;
-            list.innerHTML = '';
-            betSlip.forEach((item, index) => {
-                totalOdd *= item.odd;
-                list.innerHTML += `
-                    <div class="slip-item">
-                        <div>
-                            <strong>${item.matchName}</strong><br>
-                            <span style="color:#00e676;">ምርጫ: ${item.pick} (@ ${item.odd.toFixed(2)})</span>
-                        </div>
-                        <span class="remove-item" onclick="removeFromSlip(${index})">✖</span>
-                    </div>
-                `;
-            });
-
-            document.getElementById('barTotalOdd').innerText = totalOdd.toFixed(2);
-            document.getElementById('modalTotalOdd').innerText = totalOdd.toFixed(2);
-            calculateWin();
-        }
-
-        function removeFromSlip(index) {
-            betSlip.splice(index, 1);
-            updateSlipUI();
-            renderMatches();
-        }
-
-        function calculateWin() {
-            const stake = parseFloat(document.getElementById('stakeInput').value) || 0;
-            const totalOdd = parseFloat(document.getElementById('modalTotalOdd').innerText) || 1;
-            
-            if (betSlip.length === 0 || stake <= 0) {
-                document.getElementById('taxAmount').innerText = '0.00 ብር';
-                document.getElementById('possibleWin').innerText = '0.00 ብር';
-                return;
-            }
-
-            const grossWin = stake * totalOdd;
-            const tax = grossWin > 1000 ? grossWin * 0.15 : 0; // ከ 1000 ብር በላይ 15% ታክስ
-            const netWin = grossWin - tax;
-
-            document.getElementById('taxAmount').innerText = tax.toFixed(2) + ' ብር';
-            document.getElementById('possibleWin').innerText = netWin.toFixed(2) + ' ብር';
-        }
-
-        function openSlip() { document.getElementById('slipModal').style.display = 'flex'; }
-        function closeSlip() { document.getElementById('slipModal').style.display = 'none'; }
-
-        function placeBet() {
-            const stake = parseFloat(document.getElementById('stakeInput').value) || 0;
-            if (betSlip.length === 0) return alert('እባክዎ መጀመሪያ ጨዋታ ይምረጡ!');
-            if (stake < 10) return alert('ዝቅተኛው መወራረጃ 10 ብር ነው!');
-            if (stake > balance) return alert('በቂ ሂሳብ የለዎትም!');
-
-            balance -= stake;
-            document.getElementById('userBalance').innerText = balance.toFixed(2);
-            const ticketCode = 'VMS-' + Math.floor(100000 + Math.random() * 900000);
-            alert(`✅ ውርርድዎ በተሳካ ሁኔታ ተቆርጧል!\nየቲኬት ቁጥር: ${ticketCode}\nየተመደበ ብር: ${stake} ብር`);
-            
-            betSlip = [];
-            updateSlipUI();
-            renderMatches();
-            closeSlip();
-        }
-
-        // መጀመሪያ ሲከፈት ጨዋታዎችን አሳይ
-        renderMatches();
-    </script>
-</body>
-</html>
