@@ -663,3 +663,139 @@
             } catch (e) { console.log("Using built-in matches"); }
         }
 
+        // ጨዋታዎችን በስክሪን ላይ መሳል
+        function renderMatches() {
+            const list = document.getElementById('matchesList');
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            list.innerHTML = '';
+
+            let liveCounter = 0;
+            matchesData.forEach(m => { if (m.status === 'live') liveCounter++; });
+            document.getElementById('liveCount').innerText = liveCounter;
+
+            const filtered = matchesData.filter(m => {
+                const matchTab = currentTab === 'all' || m.status === currentTab;
+                const matchLeague = currentLeague === 'ALL' || m.league.toLowerCase().includes(currentLeague.toLowerCase());
+                const matchSearch = m.home.toLowerCase().includes(search) || m.away.toLowerCase().includes(search) || m.league.toLowerCase().includes(search);
+                return matchTab && matchLeague && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                list.innerHTML = '<p style="text-align:center; color:var(--text-muted); padding:25px;">ምንም ጨዋታ አልተገኘም</p>';
+                return;
+            }
+
+            filtered.forEach(match => {
+                const isSelected1 = betSlip.some(b => b.matchId === match.id && b.market === '1X2' && b.pick === '1');
+                const isSelectedX = betSlip.some(b => b.matchId === match.id && b.market === '1X2' && b.pick === 'X');
+                const isSelected2 = betSlip.some(b => b.matchId === match.id && b.market === '1X2' && b.pick === '2');
+
+                const timeHtml = match.status === 'live' 
+                    ? `<span class="match-time live">● LIVE ${match.minute}'</span>` 
+                    : `<span class="match-time">${match.time}</span>`;
+
+                const card = document.createElement('div');
+                card.className = 'match-card';
+                card.innerHTML = `
+                    <div class="match-header">
+                        <span>⚽ ${match.league}</span>
+                        ${timeHtml}
+                    </div>
+                    <div class="teams-row">
+                        <div class="team-names">
+                            <span>${match.home}</span>
+                            <span>${match.away}</span>
+                        </div>
+                        <div class="match-score">${match.score}</div>
+                    </div>
+                    <div class="odds-row">
+                        <button class="odd-btn ${isSelected1 ? 'selected' : ''}" onclick="toggleOdd('${match.id}', '1X2', '1', ${match.odds['1X2']['1']})">
+                            <span class="odd-label">1</span>
+                            <span>${match.odds['1X2']['1'].toFixed(2)}</span>
+                        </button>
+                        <button class="odd-btn ${isSelectedX ? 'selected' : ''}" onclick="toggleOdd('${match.id}', '1X2', 'X', ${match.odds['1X2']['X']})">
+                            <span class="odd-label">X</span>
+                            <span>${match.odds['1X2']['X'].toFixed(2)}</span>
+                        </button>
+                        <button class="odd-btn ${isSelected2 ? 'selected' : ''}" onclick="toggleOdd('${match.id}', '1X2', '2', ${match.odds['1X2']['2']})">
+                            <span class="odd-label">2</span>
+                            <span>${match.odds['1X2']['2'].toFixed(2)}</span>
+                        </button>
+                        <button class="more-btn" onclick="openMoreMarkets('${match.id}')">+15 ገበያ</button>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        // ተጨማሪ ገበያዎችን (Double Chance, 1st/2nd Half, Corners, GG/NG) መክፈቻ
+        function openMoreMarkets(matchId) {
+            const match = matchesData.find(m => m.id === matchId);
+            if (!match) return;
+
+            document.getElementById('modalMatchTitle').innerText = `${match.home} vs ${match.away}`;
+            const body = document.getElementById('modalMarketsBody');
+            body.innerHTML = '';
+
+            for (const [marketName, options] of Object.entries(match.odds)) {
+                const group = document.createElement('div');
+                group.className = 'market-group';
+                
+                let buttonsHtml = '';
+                for (const [pickName, oddVal] of Object.entries(options)) {
+                    const isSel = betSlip.some(b => b.matchId === match.id && b.market === marketName && b.pick === pickName);
+                    buttonsHtml += `
+                        <button class="odd-btn ${isSel ? 'selected' : ''}" onclick="toggleOdd('${match.id}', '${marketName}', '${pickName}', ${oddVal}); openMoreMarkets('${match.id}');">
+                            <span class="odd-label">${pickName}</span>
+                            <span>${oddVal.toFixed(2)}</span>
+                        </button>
+                    `;
+                }
+
+                group.innerHTML = `
+                    <div class="market-title">${marketName}</div>
+                    <div class="market-grid">${buttonsHtml}</div>
+                `;
+                body.appendChild(group);
+            }
+            document.getElementById('marketsModal').style.display = 'flex';
+        }
+
+        // ኦድ ሲነካ ወደ ትኬት ማስገባት ወይም ማውጣት
+        function toggleOdd(matchId, market, pick, odd) {
+            const match = matchesData.find(m => m.id === matchId);
+            if (!match) return;
+
+            const existingIndex = betSlip.findIndex(b => b.matchId === matchId);
+            if (existingIndex > -1) {
+                const samePick = betSlip[existingIndex].market === market && betSlip[existingIndex].pick === pick;
+                betSlip.splice(existingIndex, 1);
+                if (!samePick) {
+                    betSlip.push({ matchId, matchName: `${match.home} vs ${match.away}`, market, pick, odd });
+                }
+            } else {
+                betSlip.push({ matchId, matchName: `${match.home} vs ${match.away}`, market, pick, odd });
+            }
+            renderMatches();
+            renderSlip();
+        }
+
+        // ታቦችን እና ሊጎችን መቀየሪያ
+        function switchTab(tab, el) {
+            currentTab = tab;
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            el.classList.add('active');
+            renderMatches();
+        }
+
+        function filterLeague(league, el) {
+            currentLeague = league;
+            document.querySelectorAll('.league-pill').forEach(p => p.classList.remove('active'));
+            el.classList.add('active');
+            renderMatches();
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
