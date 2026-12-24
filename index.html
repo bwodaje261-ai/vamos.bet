@@ -103,3 +103,248 @@ let balance = parseInt(localStorage.getItem("dog_race_bal")) || 200;
 let currentDogs = [];
 let currentDistance = 400;
 let raceStartTime = "";
+
+ function updateBalUI() {
+  localStorage.setItem("dog_race_bal", balance);
+  document.getElementById("balDisplay").innerText = balance + " ነጥብ";
+  document.getElementById("bonusBtn").style.display = balance < STAKE ? "inline-block" : "none";
+}
+
+function claimBonus() {
+  if (balance < STAKE) {
+    balance = 200;
+    updateBalUI();
+    alert("🎁 200 ነፃ የመጫወቻ ነጥብ ተሞልቶልዎታል!");
+  }
+}
+
+function getEthiopiaTime() {
+  const now = new Date();
+  let h = now.getHours();
+  let m = String(now.getMinutes()).padStart(2, "0");
+  let s = String(now.getSeconds()).padStart(2, "0");
+  let ethH = (h + 6) % 12 || 12;
+  let period = (h >= 6 && h < 18) ? "ቀን" : "ምሽት";
+  return ethH + ":" + m + ":" + s + " (" + period + ")";
+}
+
+function startNewRound() {
+  document.getElementById("menuSection").style.display = "block";
+  document.getElementById("videoSection").style.display = "none";
+  document.getElementById("resultSection").style.display = "none";
+
+  currentDistance = Math.floor(360 + Math.random() * (720 - 360 + 1));
+  raceStartTime = getEthiopiaTime();
+  const estSec = (currentDistance / 16.5).toFixed(1);
+
+  document.getElementById("distDisplay").innerText = "📏 ርቀት: " + currentDistance + "m";
+  document.getElementById("timeDisplay").innerText = "⏰ ሰዓት: " + raceStartTime;
+  document.getElementById("estDisplay").innerText = "⏱️ ግምት: ~" + estSec + "s";
+
+  const shuffled = ALL_200_DOGS.slice().sort(() => Math.random() - 0.5).slice(0, 6);
+  currentDogs = shuffled.map(dog => {
+    const winOdd = Number((2.25 + Math.random() * (25.09 - 2.25)).toFixed(2));
+    const placeOdd = Number(Math.max(1.35, 1 + (winOdd - 1) * 0.45).toFixed(2));
+    const showOdd = Number(Math.max(1.15, 1 + (winOdd - 1) * 0.25).toFixed(2));
+    return { ...dog, winOdd, placeOdd, showOdd, weight: 100 / winOdd };
+  });
+
+  const menu = document.getElementById("menuSection");
+  menu.innerHTML = "";
+  currentDogs.forEach((dog, idx) => {
+    menu.innerHTML +=
+      '<div class="dog-card">' +
+        '<div class="dog-title">' + (idx + 1) + '. ' + dog.name + '</div>' +
+        '<div class="dog-desc">' + dog.desc + '</div>' +
+        '<div class="btn-group">' +
+          '<button class="bet-btn btn-win" onclick="placeBet(' + idx + ', \'W\')">🏆 Win<br>x' + dog.winOdd.toFixed(2) + '</button>' +
+          '<button class="bet-btn btn-place" onclick="placeBet(' + idx + ', \'P\')">🥈 Place (1-2)<br>x' + dog.placeOdd.toFixed(2) + '</button>' +
+          '<button class="bet-btn btn-show" onclick="placeBet(' + idx + ', \'S\')">🥉 Show (1-3)<br>x' + dog.showOdd.toFixed(2) + '</button>' +
+        '</div>' +
+      '</div>';
+  });
+  updateBalUI();
+}
+
+function rankDogs(dogs) {
+  let pool = dogs.slice();
+  let ranked = [];
+  while (pool.length > 0) {
+    const total = pool.reduce((s, d) => s + d.weight, 0);
+    let r = Math.random() * total;
+    let idx = 0;
+    for (let i = 0; i < pool.length; i++) {
+      if (r < pool[i].weight) { idx = i; break; }
+      r -= pool[i].weight;
+    }
+    ranked.push(pool.at(idx));
+    pool.splice(idx, 1);
+  }
+  return ranked;
+}
+
+// እግራቸውን እያነሱ የሚሮጡ ውሾችን በቪዲዮ Canvas ላይ የሚስል ፈንክሽን
+function drawLiveVideoFrame(ctx, canvas, positions, frameCount, chosenIdx) {
+  const w = canvas.width;
+  const h = canvas.height;
+  const laneH = h / 6;
+
+  // የስታዲየም አረንጓዴ ሳር
+  ctx.fillStyle = "#166534";
+  ctx.fillRect(0, 0, w, h);
+
+  // የመጨረሻው የድል መስመር (Finish Line)
+  const finishX = w - 45;
+  for (let y = 0; y < h; y += 10) {
+    ctx.fillStyle = (y / 10) % 2 === 0 ? "#ffffff" : "#000000";
+    ctx.fillRect(finishX, y, 8, 10);
+  }
+
+  for (let i = 0; i < 6; i++) {
+    const yTop = i * laneH;
+    // የመስመር ቀለም (የተመረጠው ውሻ መስመር በቀይ/ቢጫ ይደምቃል)
+    if (i === chosenIdx) {
+      ctx.fillStyle = "rgba(250, 204, 21, 0.25)";
+      ctx.fillRect(0, yTop, w, laneH);
+    }
+
+    // የመስመር መለያ ነጭ ገመድ
+    ctx.strokeStyle = "rgba(255,255,255,0.4)";
+    ctx.setLineDash([8, 6]);
+    ctx.beginPath();
+    ctx.moveTo(0, yTop + laneH);
+    ctx.lineTo(w, yTop + laneH);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    const dog = currentDogs.at(i);
+    const x = 15 + (positions.at(i) / 100) * (finishX - 35);
+    const y = yTop + laneH * 0.55;
+    const bounce = Math.sin(frameCount * 0.7 + i) * 3;
+    const legSwing = Math.sin(frameCount * 0.9 + i) * 7;
+
+    // የሚነሳ አቧራ (Dust effect)
+    ctx.fillStyle = "rgba(255,255,255,0.35)";
+    ctx.beginPath();
+    ctx.arc(x - 16, y + 6, 4 + (frameCount % 3), 0, Math.PI * 2);
+    ctx.fill();
+
+    // የውሻው 4 እግሮች (ሲሮጥ የሚንቀሳቀሱ)
+    ctx.strokeStyle = "#78350f";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(x - 8, y + 4); ctx.lineTo(x - 10 - legSwing, y + 14);
+    ctx.moveTo(x + 8, y + 4); ctx.lineTo(x + 10 + legSwing, y + 14);
+    ctx.stroke();
+
+    // የውሻው ሰውነት እና ቁጥር (Jersey)
+    ctx.fillStyle = "#b45309";
+    ctx.beginPath();
+    ctx.ellipse(x, y + bounce, 14, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = dog.jersey;
+    ctx.fillRect(x - 7, y - 6 + bounce, 14, 11);
+    ctx.fillStyle = "#000";
+    ctx.font = "bold 9px sans-serif";
+    ctx.fillText(i + 1, x - 3, y + 3 + bounce);
+
+    // የውሻው ጭንቅላት እና ጆሮ
+    ctx.fillStyle = "#92400e";
+    ctx.beginPath();
+    ctx.arc(x + 14, y - 4 + bounce, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // የውሻው ስም ከጎን
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 10px sans-serif";
+    const shortName = dog.name.split(" ").slice(1, 2).join(" ");
+    ctx.fillText("#" + (i + 1) + " " + shortName, 8, yTop + 12);
+  }
+}
+
+function placeBet(chosenIdx, betType) {
+  if (balance < STAKE) {
+    alert("❌ በቂ ነጥብ የለዎትም! ከላይ ያለውን '🎁 +200 ነፃ ቦነስ' የሚለውን ይጫኑ።");
+    return;
+  }
+  balance -= STAKE;
+  updateBalUI();
+
+  const chosenDog = currentDogs.at(chosenIdx);
+  const ranked = rankDogs(currentDogs);
+
+  document.getElementById("menuSection").style.display = "none";
+  document.getElementById("videoSection").style.display = "block";
+  document.getElementById("raceHeader").innerText = "📏 " + currentDistance + "m ውድድር (LIVE)";
+
+  const canvas = document.getElementById("raceCanvas");
+  const ctx = canvas.getContext("2d");
+
+  let positions = new Array(6).fill(0);
+  let frameCount = 0;
+  const maxFrames = 65; // 4.5 ሰከንድ የሚፈጅ ለስላሳ ቪዲዮ
+
+  const videoLoop = setInterval(() => {
+    frameCount++;
+    for (let i = 0; i < 6; i++) {
+      const dog = currentDogs.at(i);
+      const rank = ranked.findIndex(r => r.id === dog.id);
+      const speed = (6 - rank) * 0.22 + Math.random() * 1.1;
+      positions[i] = Math.min(98, positions.at(i) + speed);
+      if (frameCount === maxFrames && rank === 0) positions[i] = 100;
+    }
+
+    drawLiveVideoFrame(ctx, canvas, positions, frameCount, chosenIdx);
+
+    if (frameCount >= maxFrames) {
+      clearInterval(videoLoop);
+      setTimeout(() => showResults(chosenDog, betType, ranked), 600);
+    }
+  }, 70);
+}
+
+function showResults(chosenDog, betType, ranked) {
+  const time1 = (currentDistance / 16.5 + Math.random() * 0.8).toFixed(2);
+  const time2 = (parseFloat(time1) + 0.15 + Math.random() * 0.45).toFixed(2);
+  const time3 = (parseFloat(time2) + 0.15 + Math.random() * 0.45).toFixed(2);
+
+  const firstDog = ranked.at(0);
+  const secondDog = ranked.at(1);
+  const thirdDog = ranked.at(2);
+
+  const userRank = ranked.findIndex(d => d.id === chosenDog.id) + 1;
+  let isWin = false, odd = 1, typeLabel = "";
+
+  if (betType === "W") { isWin = userRank === 1; odd = chosenDog.winOdd; typeLabel = "🏆 Win (1ኛ ብቻ)"; }
+  else if (betType === "P") { isWin = userRank <= 2; odd = chosenDog.placeOdd; typeLabel = "🥈 Place (1ኛ-2ኛ)"; }
+  else if (betType === "S") { isWin = userRank <= 3; odd = chosenDog.showOdd; typeLabel = "🥉 Show (1ኛ-3ኛ)"; }
+
+  const winPoints = Math.round(STAKE * odd);
+  if (isWin) balance += winPoints;
+  updateBalUI();
+
+  const statusHtml = isWin
+    ? '<div class="win-msg">🎉🐶 ዋው! ውሻዎ ' + userRank + 'ኛ ወጥቶ አሸንፈዋል! (+' + winPoints + ' ነጥብ)</div>'
+    : '<div class="lose-msg">🥺🐾 ውሻዎ ' + userRank + 'ኛ ሆኖ ጨርሷል (-' + STAKE + ' ነጥብ)</div>';
+
+  document.getElementById("resultContent").innerHTML =
+    '<div style="font-size:13px; color:#cbd5e1;">📏 ርቀት: <b>' + currentDistance + 'm</b> | ⏰ ሰዓት: <b>' + raceStartTime + '</b></div>' +
+    '<div class="podium">' +
+      '🥇 <b>1ኛ:</b> ' + firstDog.name + ' — <i>' + time1 + 's</i><br>' +
+      '🥈 <b>2ኛ:</b> ' + secondDog.name + ' — <i>' + time2 + 's</i><br>' +
+      '🥉 <b>3ኛ:</b> ' + thirdDog.name + ' — <i>' + time3 + 's</i>' +
+    '</div>' +
+    '<div style="font-size:13px; margin-bottom:8px;">' +
+      '💖 ምርጫዎ: <b>' + chosenDog.name + '</b><br>' +
+      '🎯 ዓይነት: <b>' + typeLabel + ' (x' + odd.toFixed(2) + ')</b>' +
+    '</div>' +
+    statusHtml;
+
+  document.getElementById("resultSection").style.display = "block";
+}
+
+window.onload = startNewRound;
+</script>
+</body>
+</html>
