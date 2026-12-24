@@ -799,3 +799,179 @@
             document.getElementById(id).style.display = 'none';
         }
 
+        // የመወራረጃ ትኬቱን ማሳያ (Render Bet Slip)
+        function renderSlip() {
+            const container = document.getElementById('slipItems');
+            document.getElementById('slipCount').innerText = betSlip.length;
+
+            if (betSlip.length === 0) {
+                container.innerHTML = '<p style="color:var(--text-muted); font-size:12px; text-align:center; padding:20px 0;">ለመወራረድ ከጨዋታዎቹ ላይ ኦድ (Odd) ይምረጡ</p>';
+                calculateSlip();
+                return;
+            }
+
+            container.innerHTML = '';
+            betSlip.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'slip-item';
+                div.innerHTML = `
+                    <span class="remove-odd" onclick="removeFromSlip(${index})">✖</span>
+                    <div style="font-weight:bold; margin-bottom:3px; padding-right:15px;">${item.matchName}</div>
+                    <div style="color:var(--text-muted); font-size:11px;">ገበያ: ${item.market}</div>
+                    <div style="display:flex; justify-content:space-between; margin-top:4px;">
+                        <span style="color:var(--primary-green); font-weight:bold;">ምርጫ: ${item.pick}</span>
+                        <span style="color:var(--accent-yellow); font-weight:bold;">@${item.odd.toFixed(2)}</span>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+            calculateSlip();
+        }
+
+        function removeFromSlip(index) {
+            betSlip.splice(index, 1);
+            renderMatches();
+            renderSlip();
+        }
+
+        function setStake(amount) {
+            document.getElementById('stakeInput').value = amount;
+            calculateSlip();
+        }
+
+        // የኦድ፣ የ15% ታክስ (VAT) እና የተጣራ አሸናፊ ገንዘብ ስሌት
+        function calculateSlip() {
+            const stake = parseFloat(document.getElementById('stakeInput').value) || 0;
+            if (betSlip.length === 0 || stake <= 0) {
+                document.getElementById('totalOdds').innerText = "0.00";
+                document.getElementById('taxAmount').innerText = "0.00 ETB";
+                document.getElementById('potentialWin').innerText = "0.00 ETB";
+                return;
+            }
+
+            let totalOdds = 1;
+            betSlip.forEach(item => {
+                totalOdds *= item.odd;
+            });
+
+            // በኢትዮጵያ ቤቲንግ ህግ መሰረት 15% VAT ከመደቡ ላይ ይሰላል
+            const stakeAfterTax = stake / 1.15;
+            const vatAmount = stake - stakeAfterTax;
+            const netWin = stakeAfterTax * totalOdds;
+
+            document.getElementById('totalOdds').innerText = totalOdds.toFixed(2);
+            document.getElementById('taxAmount').innerText = vatAmount.toFixed(2) + " ETB";
+            document.getElementById('potentialWin').innerText = netWin.toFixed(2) + " ETB";
+        }
+
+        // ትኬት መቁረጫ (Place Bet)
+        function placeBet() {
+            if (betSlip.length === 0) {
+                alert("እባክዎ መጀመሪያ ቢያንስ አንድ ጨዋታ ይምረጡ!");
+                return;
+            }
+            const stake = parseFloat(document.getElementById('stakeInput').value) || 0;
+            if (stake < 5) {
+                alert("ዝቅተኛው የመወራረጃ መጠን 5 ETB ነው!");
+                return;
+            }
+            if (stake > userBalance) {
+                alert("በቂ ቀሪ ሂሳብ የለዎትም! እባክዎ ገንዘብ ይጨምሩ።");
+                return;
+            }
+
+            userBalance -= stake;
+            localStorage.setItem('vamos_balance', userBalance.toFixed(2));
+            updateBalanceUI();
+
+            const ticketCode = "VB-" + Math.floor(100000 + Math.random() * 900000);
+            const totalOdds = parseFloat(document.getElementById('totalOdds').innerText);
+            const potentialWin = document.getElementById('potentialWin').innerText;
+
+            const newTicket = {
+                code: ticketCode,
+                date: new Date().toLocaleString(),
+                stake: stake.toFixed(2),
+                totalOdds: totalOdds.toFixed(2),
+                potentialWin: potentialWin,
+                status: "በሂደት ላይ (Pending)",
+                picks: [...betSlip]
+            };
+
+            myBets.unshift(newTicket);
+            localStorage.setItem('vamos_mybets', JSON.stringify(myBets));
+
+            alert(`✅ ትኬትዎ በተሳካ ሁኔታ ተቆርጧል!\n\nየትኬት ኮድ: ${ticketCode}\nመደብ: ${stake.toFixed(2)} ETB\nጠቅላላ ኦድ: ${totalOdds.toFixed(2)}\nአሸናፊ ገንዘብ: ${potentialWin}`);
+
+            betSlip = [];
+            renderMatches();
+            renderSlip();
+        }
+
+        // የእኔ ትኬቶች (My Bets) መመልከቻ
+        function openMyBets() {
+            const body = document.getElementById('myBetsBody');
+            if (myBets.length === 0) {
+                body.innerHTML = '<p style="text-align:center; color:var(--text-muted); padding:20px;">እስካሁን የተቆረጠ ትኬት የለም።</p>';
+            } else {
+                body.innerHTML = '';
+                myBets.forEach(ticket => {
+                    let picksHtml = ticket.picks.map(p => 
+                        `<div style="font-size:11px; color:var(--text-muted); margin-top:3px;">• ${p.matchName} — <span style="color:white;">${p.market}: ${p.pick}</span> (@${p.odd.toFixed(2)})</div>`
+                    ).join('');
+
+                    const card = document.createElement('div');
+                    card.style.cssText = "background:var(--bg-card); padding:10px; border-radius:6px; margin-bottom:10px; border-left:3px solid var(--accent-yellow);";
+                    card.innerHTML = `
+                        <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:bold; margin-bottom:4px;">
+                            <span style="color:var(--accent-yellow);">ኮድ: ${ticket.code}</span>
+                            <span style="color:var(--primary-green);">${ticket.status}</span>
+                        </div>
+                        <div style="font-size:10px; color:var(--text-muted); margin-bottom:6px;">${ticket.date}</div>
+                        ${picksHtml}
+                        <div style="border-top:1px solid var(--border-color); margin-top:8px; padding-top:6px; display:flex; justify-content:space-between; font-size:12px;">
+                            <span>መደብ: <b>${ticket.stake} ETB</b></span>
+                            <span>አሸናፊ: <b style="color:var(--primary-green);">${ticket.potentialWin}</b></span>
+                        </div>
+                    `;
+                    body.appendChild(card);
+                });
+            }
+            document.getElementById('myBetsModal').style.display = 'flex';
+        }
+
+        // ገንዘብ መጨመሪያ (Deposit Simulation)
+        function depositMoney() {
+            const amount = prompt("ምን ያህል ብር (ETB) መጨመር ይፈልጋሉ?", "500");
+            const num = parseFloat(amount);
+            if (!isNaN(num) && num > 0) {
+                userBalance += num;
+                localStorage.setItem('vamos_balance', userBalance.toFixed(2));
+                updateBalanceUI();
+                alert(`✅ ${num.toFixed(2)} ETB ወደ ሂሳብዎ ገብቷል!`);
+            }
+        }
+
+        function updateBalanceUI() {
+            document.getElementById('balance').innerText = userBalance.toFixed(2);
+        }
+
+        // የቀጥታ (LIVE) ጨዋታዎች ሰዓት ቆጣሪ (በየ 15 ሰከንዱ ደቂቃውን ይጨምራል)
+        setInterval(() => {
+            let changed = false;
+            matchesData.forEach(m => {
+                if (m.status === 'live' && m.minute < 90) {
+                    m.minute += 1;
+                    changed = true;
+                }
+            });
+            if (changed) renderMatches();
+        }, 15000);
+
+        // ገጹ ሲከፈት መጀመሪያ የሚሰሩ ተግባራት
+        updateBalanceUI();
+        renderMatches();
+        fetchLiveWorldOdds();
+    </script>
+</body>
+</html>
