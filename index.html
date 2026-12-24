@@ -502,3 +502,164 @@
         </div>
     </div>
       
+    <script>
+        // የቀጥታ API ቁልፍ ካለህ እዚህ ጋር መጨመር ትችላለህ (ባዶ ቢሆንም በቀጥታ በተዘጋጁት የዓለም ጨዋታዎች ይሰራል)
+        const ODDS_API_KEY = ""; 
+
+        let userBalance = parseFloat(localStorage.getItem('vamos_balance')) || 1000.00;
+        let myBets = JSON.parse(localStorage.getItem('vamos_mybets')) || [];
+        let betSlip = [];
+        let currentTab = 'all';
+        let currentLeague = 'ALL';
+
+        // የዓለም ታላላቅ ሊጎች ጨዋታዎች (Live እና Upcoming) ከሙሉ ገበያዎች ጋር
+        let matchesData = [
+            {
+                id: "m1",
+                league: "Premier League",
+                home: "Arsenal",
+                away: "Liverpool",
+                status: "live",
+                minute: 64,
+                score: "2 - 1",
+                odds: {
+                    "1X2": { "1": 1.65, "X": 3.80, "2": 4.90 },
+                    "Double Chance": { "1X": 1.18, "12": 1.25, "X2": 2.10 },
+                    "Over/Under 2.5": { "Over 2.5": 1.35, "Under 2.5": 2.95 },
+                    "GG / NG": { "GG (Yes)": 1.45, "NG (No)": 2.55 },
+                    "1st Half (1X2)": { "1H 1": 1.40, "1H X": 3.10, "1H 2": 6.50 },
+                    "2nd Half (1X2)": { "2H 1": 2.30, "2H X": 2.40, "2H 2": 3.10 },
+                    "Corners (Over/Under 9.5)": { "Over 9.5": 1.75, "Under 9.5": 1.95 }
+                }
+            },
+            {
+                id: "m2",
+                league: "La Liga",
+                home: "Real Madrid",
+                away: "FC Barcelona",
+                status: "live",
+                minute: 38,
+                score: "1 - 1",
+                odds: {
+                    "1X2": { "1": 2.15, "X": 3.50, "2": 3.20 },
+                    "Double Chance": { "1X": 1.32, "12": 1.28, "X2": 1.65 },
+                    "Over/Under 2.5": { "Over 2.5": 1.42, "Under 2.5": 2.70 },
+                    "GG / NG": { "GG (Yes)": 1.15, "NG (No)": 4.80 },
+                    "1st Half (1X2)": { "1H 1": 3.40, "1H X": 1.75, "1H 2": 4.10 },
+                    "2nd Half (1X2)": { "2H 1": 2.10, "2H X": 2.65, "2H 2": 2.95 },
+                    "Corners (Over/Under 9.5)": { "Over 9.5": 1.80, "Under 9.5": 1.90 }
+                }
+            },
+            {
+                id: "m3",
+                league: "Champions League",
+                home: "Manchester City",
+                away: "Bayern Munich",
+                status: "upcoming",
+                time: "ዛሬ 22:00",
+                score: "VS",
+                odds: {
+                    "1X2": { "1": 1.95, "X": 3.75, "2": 3.60 },
+                    "Double Chance": { "1X": 1.28, "12": 1.26, "X2": 1.82 },
+                    "Over/Under 2.5": { "Over 2.5": 1.55, "Under 2.5": 2.35 },
+                    "GG / NG": { "GG (Yes)": 1.52, "NG (No)": 2.40 },
+                    "1st Half (1X2)": { "1H 1": 2.45, "1H X": 2.30, "1H 2": 3.90 },
+                    "2nd Half (1X2)": { "2H 1": 2.20, "2H X": 2.50, "2H 2": 3.40 },
+                    "Corners (Over/Under 9.5)": { "Over 9.5": 1.70, "Under 9.5": 2.05 }
+                }
+            },
+            {
+                id: "m4",
+                league: "Serie A",
+                home: "Inter Milan",
+                away: "AC Milan",
+                status: "upcoming",
+                time: "ዛሬ 20:45",
+                score: "VS",
+                odds: {
+                    "1X2": { "1": 1.85, "X": 3.55, "2": 4.20 },
+                    "Double Chance": { "1X": 1.22, "12": 1.29, "X2": 1.90 },
+                    "Over/Under 2.5": { "Over 2.5": 1.78, "Under 2.5": 1.98 },
+                    "GG / NG": { "GG (Yes)": 1.72, "NG (No)": 2.02 },
+                    "1st Half (1X2)": { "1H 1": 2.35, "1H X": 2.15, "1H 2": 4.50 },
+                    "2nd Half (1X2)": { "2H 1": 2.15, "2H X": 2.45, "2H 2": 3.85 },
+                    "Corners (Over/Under 9.5)": { "Over 9.5": 1.85, "Under 9.5": 1.85 }
+                }
+            },
+            {
+                id: "m5",
+                league: "Bundesliga",
+                home: "Bayer Leverkusen",
+                away: "Borussia Dortmund",
+                status: "live",
+                minute: 19,
+                score: "0 - 0",
+                odds: {
+                    "1X2": { "1": 1.75, "X": 3.90, "2": 4.30 },
+                    "Double Chance": { "1X": 1.20, "12": 1.24, "X2": 2.00 },
+                    "Over/Under 2.5": { "Over 2.5": 1.50, "Under 2.5": 2.45 },
+                    "GG / NG": { "GG (Yes)": 1.55, "NG (No)": 2.35 },
+                    "1st Half (1X2)": { "1H 1": 2.40, "1H X": 2.10, "1H 2": 4.40 },
+                    "2nd Half (1X2)": { "2H 1": 2.05, "2H X": 2.60, "2H 2": 3.70 },
+                    "Corners (Over/Under 9.5)": { "Over 9.5": 1.68, "Under 9.5": 2.10 }
+                }
+            },
+            {
+                id: "m6",
+                league: "Premier League",
+                home: "Chelsea",
+                away: "Manchester United",
+                status: "upcoming",
+                time: "ነገ 17:30",
+                score: "VS",
+                odds: {
+                    "1X2": { "1": 2.10, "X": 3.60, "2": 3.30 },
+                    "Double Chance": { "1X": 1.30, "12": 1.28, "X2": 1.70 },
+                    "Over/Under 2.5": { "Over 2.5": 1.60, "Under 2.5": 2.25 },
+                    "GG / NG": { "GG (Yes)": 1.58, "NG (No)": 2.28 },
+                    "1st Half (1X2)": { "1H 1": 2.65, "1H X": 2.25, "1H 2": 3.65 },
+                    "2nd Half (1X2)": { "2H 1": 2.35, "2H X": 2.50, "2H 2": 3.20 },
+                    "Corners (Over/Under 9.5)": { "Over 9.5": 1.72, "Under 9.5": 2.02 }
+                }
+            }
+        ];
+
+        // የቀጥታ API ከተገናኘ ዳታውን በራሱ ያመጣል
+        async function fetchLiveWorldOdds() {
+            if (!ODDS_API_KEY) return;
+            try {
+                const res = await fetch(`https://the-odds-api.com{ODDS_API_KEY}&regions=eu&markets=h2h`);
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data && data.length > 0) {
+                    const apiMatches = data.slice(0, 15).map((g, idx) => {
+                        const outcomes = g.bookmakers[0]?.markets[0]?.outcomes || [];
+                        const hOdd = outcomes.find(o => o.name === g.home_team)?.price || 2.10;
+                        const aOdd = outcomes.find(o => o.name === g.away_team)?.price || 3.20;
+                        const dOdd = outcomes.find(o => o.name === 'Draw')?.price || 3.40;
+                        return {
+                            id: "api_" + idx,
+                            league: g.sport_title || "World Football",
+                            home: g.home_team,
+                            away: g.away_team,
+                            status: new Date(g.commence_time) <= new Date() ? "live" : "upcoming",
+                            minute: 25,
+                            time: new Date(g.commence_time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
+                            score: new Date(g.commence_time) <= new Date() ? "0 - 0" : "VS",
+                            odds: {
+                                "1X2": { "1": hOdd, "X": dOdd, "2": aOdd },
+                                "Double Chance": { "1X": +(1 / (1/hOdd + 1/dOdd)).toFixed(2), "12": +(1 / (1/hOdd + 1/aOdd)).toFixed(2), "X2": +(1 / (1/dOdd + 1/aOdd)).toFixed(2) },
+                                "Over/Under 2.5": { "Over 2.5": 1.75, "Under 2.5": 2.00 },
+                                "GG / NG": { "GG (Yes)": 1.70, "NG (No)": 2.05 },
+                                "1st Half (1X2)": { "1H 1": +(hOdd * 1.25).toFixed(2), "1H X": 2.15, "1H 2": +(aOdd * 1.25).toFixed(2) },
+                                "2nd Half (1X2)": { "2H 1": +(hOdd * 1.15).toFixed(2), "2H X": 2.35, "2H 2": +(aOdd * 1.15).toFixed(2) },
+                                "Corners (Over/Under 9.5)": { "Over 9.5": 1.80, "Under 9.5": 1.90 }
+                            }
+                        };
+                    });
+                    matchesData = [...apiMatches, ...matchesData];
+                    renderMatches();
+                }
+            } catch (e) { console.log("Using built-in matches"); }
+        }
+
