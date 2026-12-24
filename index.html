@@ -1,0 +1,146 @@
+
+
+function startNewRound() {
+  document.getElementById("menuSection").style.display = "block";
+  document.getElementById("trackSection").style.display = "none";
+  document.getElementById("resultSection").style.display = "none";
+
+  currentDistance = Math.floor(360 + Math.random() * (720 - 360 + 1));
+  raceStartTime = getEthiopiaTime();
+  const estSec = (currentDistance / 16.5).toFixed(1);
+
+  document.getElementById("distDisplay").innerText = `📏 ርቀት: ${currentDistance}m`;
+  document.getElementById("timeDisplay").innerText = `⏰ ሰዓት: ${raceStartTime}`;
+  document.getElementById("estDisplay").innerText = `⏱️ ግምት: ~${estSec}s`;
+
+  const shuffled = [...ALL_200_DOGS].sort(() => Math.random() - 0.5).slice(0, 6);
+  currentDogs = shuffled.map(dog => {
+    const winOdd = Number((2.25 + Math.random() * (25.09 - 2.25)).toFixed(2));
+    const placeOdd = Number(Math.max(1.35, 1 + (winOdd - 1) * 0.45).toFixed(2));
+    const showOdd = Number(Math.max(1.15, 1 + (winOdd - 1) * 0.25).toFixed(2));
+    return { ...dog, winOdd, placeOdd, showOdd, weight: 100 / winOdd };
+  });
+
+  const menu = document.getElementById("menuSection");
+  menu.innerHTML = "";
+  currentDogs.forEach((dog, idx) => {
+    menu.innerHTML += `
+      <div class="dog-card">
+        <div class="dog-title">${idx + 1}. ${dog.name}</div>
+        <div class="dog-desc">${dog.desc}</div>
+        <div class="btn-group">
+          <button class="bet-btn btn-win" onclick="placeBet(${idx}, 'W')">🏆 Win<br>x${dog.winOdd.toFixed(2)}</button>
+          <button class="bet-btn btn-place" onclick="placeBet(${idx}, 'P')">🥈 Place (1-2)<br>x${dog.placeOdd.toFixed(2)}</button>
+          <button class="bet-btn btn-show" onclick="placeBet(${idx}, 'S')">🥉 Show (1-3)<br>x${dog.showOdd.toFixed(2)}</button>
+        </div>
+      </div>`;
+  });
+  updateBalUI();
+}
+
+function rankDogs(dogs) {
+  let pool = [...dogs];
+  let ranked = [];
+  while (pool.length > 0) {
+    const total = pool.reduce((s, d) => s + d.weight, 0);
+    let r = Math.random() * total;
+    let idx = 0;
+    for (let i = 0; i < pool.length; i++) {
+      if (r < pool[i].weight) { idx = i; break; }
+      r -= pool[i].weight;
+    }
+    ranked.push(pool[idx]);
+    pool.splice(idx, 1);
+  }
+  return ranked;
+}
+
+function placeBet(chosenIdx, betType) {
+  if (balance < STAKE) {
+    alert("❌ በቂ ነጥብ የለዎትም! ከላይ ያለውን '🎁 +200 ነፃ ቦነስ' የሚለውን ይጫኑ።");
+    return;
+  }
+
+  balance -= STAKE;
+  updateBalUI();
+
+  const chosenDog = currentDogs[chosenIdx];
+  const ranked = rankDogs(currentDogs);
+
+  document.getElementById("menuSection").style.display = "none";
+  document.getElementById("trackSection").style.display = "block";
+  document.getElementById("raceHeader").innerText = `🚦 ${currentDistance}m ውድድር ተጀምሯል! ውሾቹ እየሮጡ ነው...`;
+
+  const lanes = document.getElementById("lanesContainer");
+  lanes.innerHTML = "";
+  currentDogs.forEach((dog, i) => {
+    lanes.innerHTML += `
+      <div class="lane">
+        <div class="lane-name">${i + 1}. ${dog.name}</div>
+        <div class="road">
+          <span class="finish-line">🏁</span>
+          <span class="runner" id="runner_${i}">🐕</span>
+        </div>
+      </div>`;
+  });
+
+  let positions =;
+  let ticks = 0;
+  const maxTicks = 25;
+
+  const raceInterval = setInterval(() => {
+    ticks++;
+    currentDogs.forEach((dog, i) => {
+      const rank = ranked.findIndex(r => r.id === dog.id);
+      const speedBoost = (6 - rank) * 0.45 + Math.random() * 2.5;
+      positions[i] = Math.min(86, positions[i] + speedBoost);
+      if (ticks === maxTicks && rank === 0) positions[i] = 88;
+      document.getElementById(`runner_${i}`).style.left = positions[i] + "%";
+    });
+
+    if (ticks >= maxTicks) {
+      clearInterval(raceInterval);
+      showResults(chosenDog, betType, ranked);
+    }
+  }, 150);
+}
+
+function showResults(chosenDog, betType, ranked) {
+  const time1 = (currentDistance / 16.5 + Math.random() * 0.8).toFixed(2);
+  const time2 = (parseFloat(time1) + 0.15 + Math.random() * 0.45).toFixed(2);
+  const time3 = (parseFloat(time2) + 0.15 + Math.random() * 0.45).toFixed(2);
+
+  const userRank = ranked.findIndex(d => d.id === chosenDog.id) + 1;
+  let isWin = false, odd = 1, typeLabel = "";
+
+  if (betType === "W") { isWin = userRank === 1; odd = chosenDog.winOdd; typeLabel = "🏆 Win (1ኛ ብቻ)"; }
+  else if (betType === "P") { isWin = userRank <= 2; odd = chosenDog.placeOdd; typeLabel = "🥈 Place (1ኛ-2ኛ)"; }
+  else if (betType === "S") { isWin = userRank <= 3; odd = chosenDog.showOdd; typeLabel = "🥉 Show (1ኛ-3ኛ)"; }
+
+  const winPoints = Math.round(STAKE * odd);
+  if (isWin) balance += winPoints;
+  updateBalUI();
+
+  const statusHtml = isWin
+    ? `<div class="win-msg">🎉🐶 ዋው! ውሻዎ ${userRank}ኛ ወጥቶ አሸንፈዋል! (+${winPoints} ነጥብ)</div>`
+    : `<div class="lose-msg">🥺🐾 ውሻዎ ${userRank}ኛ ሆኖ ጨርሷል (-${STAKE} ነጥብ)</div>`;
+
+  document.getElementById("resultContent").innerHTML = `
+    <div style="font-size:13px; color:#cbd5e1;">📏 ርቀት: <b>${currentDistance}m</b> | ⏰ ሰዓት: <b>${raceStartTime}</b></div>
+    <div class="podium">
+      🥇 <b>1ኛ:</b> ${ranked[0].name} — <i>${time1}s</i><br>
+      🥈 <b>2ኛ:</b> ${ranked[1].name} — <i>${time2}s</i><br>
+      🥉 <b>3ኛ:</b> ${ranked[2].name} — <i>${time3}s</i>
+    </div>
+    <div style="font-size:13px; margin-bottom:8px;">
+      💖 ምርጫዎ: <b>${chosenDog.name}</b><br>
+      🎯 ዓይነት: <b>${typeLabel} (x${odd.toFixed(2)})</b>
+    </div>
+    ${statusHtml}`;
+  document.getElementById("resultSection").style.display = "block";
+}
+
+startNewRound();
+</script>
+</body>
+</html>
