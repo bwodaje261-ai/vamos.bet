@@ -151,3 +151,337 @@ margin-right: 4px;
 animation: blink 1s infinite;
 }
 @keyframes blink { 50% { opacity: 0.2; } }
+
+  .live-status-strip {
+background: rgba(255, 59, 48, 0.12);
+border-bottom: 1px solid rgba(255, 59, 48, 0.3);
+padding: 6px 12px;
+font-size: 11px;
+color: #ff8a80;
+display: flex;
+justify-content: space-between;
+align-items: center;
+}
+.matches-container {
+padding: 10px 12px;
+display: flex;
+flex-direction: column;
+gap: 10px;
+}
+.match-card {
+background: var(--card-bg);
+border: 1px solid var(--border-color);
+border-radius: 8px;
+padding: 12px;
+}
+.match-card.is-live-card { border-left: 3px solid var(--live-red); }
+.match-meta {
+display: flex;
+justify-content: space-between;
+font-size: 11px;
+color: var(--text-muted);
+margin-bottom: 8px;
+}
+.live-badge {
+color: var(--live-red);
+font-weight: 800;
+background: rgba(255, 59, 48, 0.15);
+padding: 2px 6px;
+border-radius: 4px;
+}
+.teams-row {
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-bottom: 10px;
+}
+.team-names { font-size: 14px; font-weight: 700; line-height: 1.45; }
+.match-score {
+font-size: 16px;
+font-weight: 900;
+color: var(--gold);
+text-align: right;
+line-height: 1.4;
+}
+.odd-btn {
+background: var(--odd-bg);
+border: 1px solid var(--border-color);
+color: var(--text-main);
+padding: 8px 6px;
+border-radius: 5px;
+display: flex;
+justify-content: space-between;
+align-items: center;
+font-size: 12px;
+cursor: pointer;
+}
+.odd-btn span:first-child { color: var(--text-muted); font-weight: 600; }
+.odd-btn span:last-child { font-weight: 800; }
+.odd-up { color: #00e676 !important; }
+.odd-down { color: #ff5252 !important; }
+.odd-btn.selected {
+background: var(--odd-selected);
+border-color: var(--odd-selected);
+color: #fff;
+}
+.odd-btn.selected span:first-child,
+.odd-btn.selected span:last-child { color: #fff !important; }
+.more-markets-btn {
+width: 100%;
+margin-top: 8px;
+background: rgba(255,255,255,0.04);
+border: 1px dashed var(--border-color);
+color: var(--vamos-green);
+padding: 7px;
+border-radius: 5px;
+font-size: 12px;
+font-weight: 700;
+cursor: pointer;
+}
+.extra-markets {
+display: none;
+margin-top: 10px;
+padding-top: 10px;
+border-top: 1px solid var(--border-color);
+}
+.extra-markets.open { display: block; }
+.market-group { margin-bottom: 10px; }
+.market-title {
+font-size: 11px;
+color: var(--gold);
+font-weight: 700;
+margin-bottom: 5px;
+}
+.market-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.market-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.bottom-bar {
+position: fixed;
+bottom: 0;
+left: 0;
+right: 0;
+background: var(--vamos-green);
+color: #fff;
+padding: 13px 16px;
+display: flex;
+justify-content: space-between;
+align-items: center;
+font-weight: 800;
+font-size: 14px;
+cursor: pointer;
+z-index: 200;
+}
+.badge-count {
+background: #0f1419;
+color: #fff;
+padding: 2px 8px;
+border-radius: 12px;
+margin-right: 6px;
+font-size: 13px;
+}
+.modal-overlay {
+display: none;
+position: fixed;
+inset: 0;
+background: rgba(0,0,0,0.8);
+z-index: 300;
+justify-content: center;
+align-items: flex-end;
+}
+.modal-overlay.open { display: flex; }
+.slip-drawer {
+background: var(--card-bg);
+width: 100%;
+max-width: 500px;
+max-height: 85vh;
+border-radius: 14px 14px 0 0;
+padding: 16px;
+overflow-y: auto;
+border-top: 2px solid var(--vamos-green);
+}
+.slip-header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding-bottom: 10px;
+border-bottom: 1px solid var(--border-color);
+margin-bottom: 10px;
+}
+.close-btn {
+background: var(--odd-bg);
+border: none;
+color: #fff;
+padding: 5px 10px;
+border-radius: 5px;
+font-weight: bold;
+cursor: pointer;
+}
+.slip-item {
+background: var(--bg-dark);
+padding: 10px;
+border-radius: 6px;
+margin-bottom: 8px;
+border: 1px solid var(--border-color);
+display: flex;
+justify-content: space-between;
+align-items: center;
+}
+.remove-pick {
+color: var(--live-red);
+background: none;
+border: none;
+font-size: 16px;
+font-weight: bold;
+cursor: pointer;
+padding: 4px 8px;
+}
+.stake-box {
+margin-top: 12px;
+background: var(--bg-dark);
+padding: 12px;
+border-radius: 8px;
+}
+.stake-row {
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-bottom: 8px;
+font-size: 13px;
+}
+.stake-input {
+width: 110px;
+background: var(--odd-bg);
+border: 1px solid var(--vamos-green);
+color: #fff;
+padding: 7px;
+border-radius: 5px;
+text-align: right;
+font-weight: 800;
+font-size: 15px;
+}
+.quick-stakes { display: flex; gap: 6px; margin-bottom: 10px; }
+.q-btn {
+flex: 1;
+background: var(--odd-bg);
+border: 1px solid var(--border-color);
+color: #fff;
+padding: 6px;
+border-radius: 4px;
+font-size: 12px;
+cursor: pointer;
+}
+.place-bet-btn {
+width: 100%;
+background: var(--vamos-green);
+color: #fff;
+border: none;
+padding: 13px;
+border-radius: 6px;
+font-size: 15px;
+font-weight: 800;
+cursor: pointer;
+margin-top: 8px;
+}
+.loader {
+text-align: center;
+padding: 30px;
+color: var(--vamos-green);
+font-weight: bold;
+}
+.history-card {
+background: var(--bg-dark);
+border: 1px solid var(--border-color);
+border-radius: 6px;
+padding: 10px;
+margin-bottom: 8px;
+font-size: 12px;
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">VAMOSBET <span class="live-tag-top">● LIVE</span></div>
+<div class="header-right">
+<div class="balance-box">ሂሳብ: <span id="balanceDisplay">1000.00</span> ብር</div>
+<button class="deposit-btn" onclick="addBalance()">+ ሙላ</button>
+</div>
+</header>
+
+<div class="controls-bar">
+<input type="text" id="searchInput" class="search-input" placeholder="🔍 ቡድን ወይም ሊግ ይፈልጉ (Arsenal, Real Madrid, ጊዮርጊስ...)" oninput="renderMatches()">
+<div class="sport-pills">
+<button class="pill active" onclick="setSport('ALL', this)">🌍 ሁሉም ስፖርቶች</button>
+<button class="pill" onclick="setSport('FOOTBALL', this)">⚽ እግር ኳስ</button>
+<button class="pill" onclick="setSport('BASKETBALL', this)">🏀 ቅርጫት ኳስ</button>
+<button class="pill" onclick="setSport('TENNIS', this)">🎾 ቴኒስ</button>
+</div>
+</div>
+
+<div class="tabs">
+<div class="tab active" onclick="setTab('LIVE', this)"><span class="live-dot"></span>LIVE (<span id="liveCount">0</span>)</div>
+<div class="tab" onclick="setTab('ALL', this)">ሁሉም (<span id="allCount">0</span>)</div>
+<div class="tab" onclick="setTab('UPCOMING', this)">የሚመጡ</div>
+<div class="tab" onclick="openHistory()">📋 ቲኬቶቼ (<span id="histCount">0</span>)</div>
+</div>
+
+<div class="live-status-strip">
+<span>⚡ የቀጥታ ውጤት እና ኦድ በየ15 ሰከንዱ ይታደሳል</span>
+<span id="liveClock">LIVE</span>
+</div>
+
+<div class="matches-container" id="matchesContainer">
+<div class="loader">የቀጥታ (LIVE) እና የዓለም ጨዋታዎችን በማምጣት ላይ...</div>
+</div>
+
+<div class="bottom-bar" onclick="openSlip()">
+<div><span class="badge-count" id="slipCount">0</span> የውርርድ ቲኬት</div>
+<div>ጠቅላላ ኦድ: <span id="totalOddDisplay">1.00</span> ▲</div>
+</div>
+
+<div class="modal-overlay" id="slipModal">
+<div class="slip-drawer">
+<div class="slip-header">
+<h3>የውርርድ ቲኬት (Bet Slip)</h3>
+<div>
+<button class="close-btn" style="margin-right:6px;color:#ff5252;" onclick="clearSlip()">አጽዳ</button>
+<button class="close-btn" onclick="closeSlip()">✕</button>
+</div>
+</div>
+<div id="slipItems"></div>
+<div class="stake-box" id="stakeSection">
+<div class="quick-stakes">
+<button class="q-btn" onclick="setStake(20)">20 ብር</button>
+<button class="q-btn" onclick="setStake(50)">50 ብር</button>
+<button class="q-btn" onclick="setStake(100)">100 ብር</button>
+<button class="q-btn" onclick="setStake(500)">500 ብር</button>
+</div>
+<div class="stake-row">
+<span>የሚመደብ ብር (Stake):</span>
+<input type="number" id="stakeInput" class="stake-input" value="50" min="5" oninput="updateSlipUI()">
+</div>
+<div class="stake-row">
+<span>ጠቅላላ ኦድ (Total Odds):</span>
+<strong id="modalTotalOdd">1.00</strong>
+</div>
+<div class="stake-row">
+<span>ቦነስ (Multi Bonus 5%):</span>
+<strong id="bonusDisplay" style="color:var(--gold);">0.00 ብር</strong>
+</div>
+<div class="stake-row" style="font-size:15px;color:var(--vamos-green);">
+<span>አጠቃላይ አሸናፊ ክፍያ:</span>
+<strong id="potentialWin">0.00 ብር</strong>
+</div>
+<button class="place-bet-btn" onclick="placeBet()">ውርርዱን አረጋግጥ (PLACE BET)</button>
+</div>
+</div>
+</div>
+
+<div class="modal-overlay" id="historyModal">
+<div class="slip-drawer">
+<div class="slip-header">
+<h3>የተወራረዱ ቲኬቶች (My Bets)</h3>
+<button class="close-btn" onclick="closeHistory()">✕</button>
+</div>
+<div id="historyList"></div>
+</div>
+</div>
