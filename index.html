@@ -136,5 +136,189 @@
         let expandedMatches = {};
         let matchesData = [];
 
+        function toggleMobileSlip(show) {
+            const box = document.getElementById('slipBox');
+            if (show) box.classList.add('open-mobile');
+            else box.classList.remove('open-mobile');
+        }
+
+        function switchTab(tab, el) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+            render();
+        }
+
+        function toggleExpand(id) {
+            expandedMatches[id] = !expandedMatches[id];
+            render();
+        }
+
+        async function fetchRealMatches() {
+            const key = document.getElementById('apiKeyInput').value.trim();
+            const sport = document.getElementById('sportSelect').value;
+            if (!key) return alert('እባክዎ ከ the-odds-api.com ያገኙትን ትክክለኛ API Key ያስገቡ!');
+
+            const container = document.getElementById('matchesContainer');
+            container.innerHTML = '<p style="text-align:center; padding:30px; color:#00e676;">⏳ 100% እውነተኛ የአለም ጨዋታዎችን በማምጣት ላይ...</p>';
+
+            try {
+                // ትክክለኛው የ The Odds API v4 አድራሻ
+                const url = `https://the-odds-api.com{sport}/odds/?apiKey=${key}&regions=eu,uk&markets=h2h,totals&oddsFormat=decimal`;
+                const res = await fetch(url);
+                const data = await res.json();
+
+                if (!res.ok || !Array.isArray(data)) {
+                    container.innerHTML = '';
+                    return alert('API ስህተት: ' + (data.message || 'ቁልፉ ትክክል አይደለም ወይም የወሩ ገደብ አልቋል።'));
+                }
+
+                const now = new Date();
+                matchesData = data.filter(g => g.bookmakers && g.bookmakers.length > 0).map(g => {
+                    const start = new Date(g.commence_time);
+                    const isLive = start <= now;
+                    const bookie = g.bookmakers[0];
+                    const h2h = bookie.markets.find(m => m.key === 'h2h')?.outcomes || [];
+                    const tot = bookie.markets.find(m => m.key === 'totals')?.outcomes || [];
+
+                    const o1 = h2h.find(x => x.name === g.home_team)?.price || 2.00;
+                    const o2 = h2h.find(x => x.name === g.away_team)?.price || 2.50;
+                    const oX = h2h.find(x => x.name === 'Draw')?.price || 3.20;
+                    const ov25 = tot.find(x => x.name === 'Over')?.price || 1.85;
+                    const un25 = tot.find(x => x.name === 'Under')?.price || 1.95;
+
+                    // ከትክክለኛው 1X2 ኦድ ላይ ተመስርቶ Double Chance ማስላት
+                    const o1X = +(1 / ((1/o1) + (1/oX))).toFixed(2);
+                    const o12 = +(1 / ((1/o1) + (1/o2))).toFixed(2);
+                    const oX2 = +(1 / ((1/oX) + (1/o2))).toFixed(2);
+
+                    return {
+                        id: g.id,
+                        isLive: isLive,
+                        league: g.sport_title,
+                        time: start.toLocaleString([], {month: 'short', day: 'numeric', hour: '2-digit', minute:'2-digit'}),
+                        home: g.home_team,
+                        away: g.away_team,
+                        o1, oX, o2, o1X, o12, oX2, ov25, un25,
+                        ht1: +(o1 * 1.28).toFixed(2), htX: +(oX * 0.65).toFixed(2), ht2: +(o2 * 1.28).toFixed(2),
+                        sh1: +(o1 * 1.18).toFixed(2), shX: +(oX * 0.72).toFixed(2), sh2: +(o2 * 1.18).toFixed(2),
+                        cOv95: 1.85, cUn95: 1.90, c1: 1.72, c2: 2.15
+                    };
+                });
+
+                render();
+                alert(`✅ ${matchesData.length} እውነተኛ ጨዋታዎች በቀጥታ ተጭነዋል!`);
+            } catch (err) {
+                container.innerHTML = '';
+                alert('የኢንተርኔት ግንኙነት ችግር አጋጥሟል።');
+            }
+        }
+
+        function btn(m, code, label, val) {
+            const sel = slip.some(s => s.id === m.id && s.code === code) ? 'selected' : '';
+            return `<button class="odd-btn ${sel}" onclick="pick('${m.id}','${code}',${val},'${m.home.replace(/'/g,"")} vs ${m.away.replace(/'/g,"")}')"><span>${label}</span><span class="val">${val.toFixed(2)}</span></button>`;
+        }
+
+        function render() {
+            const container = document.getElementById('matchesContainer');
+            if (matchesData.length === 0) {
+                container.innerHTML = `<div style="text-align:center; padding:40px 15px; background:#1e262d; border-radius:8px;">
+                    <h3 style="color:#00e676; margin-bottom:10px;">100% እውነተኛ የአለም ጨዋታዎችን ለማየት</h3>
+                    <p style="color:#9aa5b1; font-size:14px;">ከላይ ባለው ሳጥን ውስጥ የ <b>The-Odds-API</b> ቁልፍዎን አስገብተው <b>"100% እውነተኛ ጨዋታዎችን አምጣ"</b> የሚለውን ይጫኑ።</p>
+                </div>`;
+                return;
+            }
+
+            const filtered = matchesData.filter(m => currentTab === 'all' ? true : currentTab === 'live' ? m.isLive : !m.isLive);
+            container.innerHTML = filtered.map(m => {
+                const isOpen = expandedMatches[m.id];
+                return `
+                <div class="match-card ${m.isLive ? 'is-live' : ''}">
+                    <div class="match-meta">
+                        <span>⚽ ${m.league}</span>
+                        <span>${m.isLive ? `<span class="live-badge">LIVE (በመጫወት ላይ)</span>` : `🕒 ${m.time}`}</span>
+                    </div>
+                    <div class="teams-row">
+                        <span>${m.home} vs ${m.away}</span>
+                        <span class="score-box">${m.isLive ? 'LIVE' : 'VS'}</span>
+                    </div>
+
+                    <div class="market-title">ሙሉ ሰዓት (1X2)</div>
+                    <div class="odds-grid-3">${btn(m,'1','1',m.o1)}${btn(m,'X','X',m.oX)}${btn(m,'2','2',m.o2)}</div>
+
+                    <div class="market-title">ድርብ እድል (Double Bet)</div>
+                    <div class="odds-grid-3">${btn(m,'1X','1X',m.o1X)}${btn(m,'12','12',m.o12)}${btn(m,'X2','X2',m.oX2)}</div>
+
+                    ${isOpen ? `
+                    <div class="market-section">
+                        <div class="market-title">ጎሎች (Over / Under 2.5)</div>
+                        <div class="odds-grid-2">${btn(m,'Over 2.5','Over 2.5',m.ov25)}${btn(m,'Under 2.5','Under 2.5',m.un25)}</div>
+
+                        <div class="market-title">የመጀመሪያ አጋማሽ (1st Half - 1X2)</div>
+                        <div class="odds-grid-3">${btn(m,'1H-1','1',m.ht1)}${btn(m,'1H-X','X',m.htX)}${btn(m,'1H-2','2',m.ht2)}</div>
+
+                        <div class="market-title">ሁለተኛ አጋማሽ (2nd Half - 1X2)</div>
+                        <div class="odds-grid-3">${btn(m,'2H-1','1',m.sh1)}${btn(m,'2H-X','X',m.shX)}${btn(m,'2H-2','2',m.sh2)}</div>
+
+                        <div class="market-title">ኮርነሮች (Corners)</div>
+                        <div class="odds-grid-2">
+                            ${btn(m,'Corn Ov 9.5','Over 9.5',m.cOv95)}
+                            ${btn(m,'Corn Un 9.5','Under 9.5',m.cUn95)}
+                            ${btn(m,'Corn 1','Corner 1',m.c1)}
+                            ${btn(m,'Corn 2','Corner 2',m.c2)}
+                        </div>
+                    </div>
+                    ` : ''}
+                    <button class="more-btn" onclick="toggleExpand('${m.id}')">${isOpen ? '▲ አሳንስ' : '▼ 1st Half, 2nd Half, Over/Under እና Corner አሳይ'}</button>
+                </div>`;
+            }).join('') || '<p style="text-align:center;color:#888;margin-top:20px;">በዚህ ምድብ ጨዋታ አልተገኘም</p>';
+        }
+
+        function pick(id, code, odd, name) {
+            const idx = slip.findIndex(s => s.id === id);
+            if (idx > -1) {
+                if (slip[idx].code === code) slip.splice(idx, 1);
+                else slip[idx] = { id, code, odd, name };
+            } else slip.push({ id, code, odd, name });
+            updateSlip(); render();
+        }
+
+        function updateSlip() {
+            document.getElementById('deskCount').innerText = slip.length;
+            document.getElementById('mobCount').innerText = slip.length;
+            let total = slip.reduce((acc, item) => acc * item.odd, 1);
+            document.getElementById('barOdd').innerText = slip.length ? total.toFixed(2) : '1.00';
+            document.getElementById('modalOdd').innerText = slip.length ? total.toFixed(2) : '1.00';
+            document.getElementById('slipList').innerHTML = slip.map((s, i) => `
+                <div class="slip-item"><div><b>${s.name}</b><br><span style="color:#00e676">${s.code} (@ ${s.odd.toFixed(2)})</span></div>
+                <span style="color:#ff5252;cursor:pointer;font-weight:bold;" onclick="slip.splice(${i},1);updateSlip();render()">✖</span></div>
+            `).join('') || '<p style="color:#888;text-align:center;padding:15px;">ምንም ጨዋታ አልመረጡም</p>';
+            calcWin();
+        }
+
+        function calcWin() {
+            const st = parseFloat(document.getElementById('stake').value) || 0;
+            const odd = parseFloat(document.getElementById('modalOdd').innerText) || 1;
+            const gross = slip.length ? st * odd : 0;
+            const tax = gross > 1000 ? gross * 0.15 : 0;
+            const net = gross - tax;
+            document.getElementById('taxTxt').innerText = tax.toFixed(2) + ' ብር';
+            document.getElementById('netWin').innerText = net.toFixed(2) + ' ብር';
+        }
+
+        function placeBet() {
+            const st = parseFloat(document.getElementById('stake').value) || 0;
+            if (!slip.length || st < 10 || st > balance) return alert('ትክክለኛ መጠን ያስገቡ ወይም ጨዋታ ይምረጡ!');
+            balance -= st;
+            document.getElementById('balance').innerText = balance.toFixed(2);
+            alert('✅ ቲኬት ተቆርጧል! መለያ: VMS-' + Math.floor(100000 + Math.random() * 900000));
+            slip = []; updateSlip(); render();
+            toggleMobileSlip(false);
+        }
+        render(); updateSlip();
+    </script>
+</body>
+</html>
+
 
 
