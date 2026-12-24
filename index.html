@@ -648,3 +648,223 @@ allMatches = merged;
 updateCounters();
 renderMatches();
 }
+
+    setInterval(() => {
+const now = new Date();
+document.getElementById('liveClock').innerText = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+allMatches.forEach(m => {
+if (m.isLive) {
+if (!m.fromApi && m.sport === 'FOOTBALL' && m.minute < 90) {
+m.minute += 1;
+m.timeText = m.minute + "'";
+}
+m.odds.main.forEach(o => {
+const delta = (Math.random() - 0.5) * 0.08;
+const nextVal = Math.max(1.08, +(o.val + delta).toFixed(2));
+o.dir = nextVal > o.val ? 'odd-up' : (nextVal < o.val ? 'odd-down' : '');
+o.val = nextVal;
+});
+}
+});
+renderMatches();
+}, 15000);
+
+function updateCounters() {
+const liveTotal = allMatches.filter(m => m.isLive).length;
+document.getElementById('liveCount').innerText = liveTotal;
+document.getElementById('allCount').innerText = allMatches.length;
+}
+
+function setSport(sport, el) {
+currentSport = sport;
+document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+el.classList.add('active');
+renderMatches();
+}
+
+function setTab(tab, el) {
+currentTab = tab;
+document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+el.classList.add('active');
+renderMatches();
+}
+
+function isSelected(matchId, marketName, label) {
+return slip.some(s => s.matchId === matchId && s.market === marketName && s.pick === label);
+}
+
+function togglePick(matchId, matchTitle, marketName, label, odd) {
+const existingIdx = slip.findIndex(s => s.matchId === matchId);
+if (existingIdx > -1) {
+const samePick = slip[existingIdx].market === marketName && slip[existingIdx].pick === label;
+slip.splice(existingIdx, 1);
+if (!samePick) {
+slip.push({ matchId, matchTitle, market: marketName, pick: label, odd });
+}
+} else {
+slip.push({ matchId, matchTitle, market: marketName, pick: label, odd });
+}
+updateSlipUI();
+renderMatches();
+}
+
+function renderOddButtons(match, marketName, list, gridClass) {
+return `<div class="${gridClass}">` + list.map(item => {
+const sel = isSelected(match.id, marketName, item.label) ? 'selected' : '';
+const dirClass = item.dir || '';
+const safeTitle = `${match.home} vs ${match.away}`.replace(/'/g, "");
+return `<button class="odd-btn ${sel}" onclick="togglePick('${match.id}', '${safeTitle}', '${marketName}', '${item.label}', ${item.val})"><span>${item.label}</span><span class="${dirClass}">${item.val.toFixed(2)}</span></button>`;
+}).join('') + `</div>`;
+}
+
+function toggleExtra(id) {
+if (expandedIds.has(id)) {
+expandedIds.delete(id);
+} else {
+expandedIds.add(id);
+}
+const el = document.getElementById('extra-' + id);
+if (el) el.classList.toggle('open');
+}
+
+function renderMatches() {
+const container = document.getElementById('matchesContainer');
+const q = document.getElementById('searchInput').value.toLowerCase();
+
+const filtered = allMatches.filter(m => {
+if (currentSport !== 'ALL' && m.sport !== currentSport) return false;
+if (currentTab === 'LIVE' && !m.isLive) return false;
+if (currentTab === 'UPCOMING' && m.isLive) return false;
+if (q && !(`${m.home} ${m.away} ${m.league}`.toLowerCase().includes(q))) return false;
+return true;
+});
+
+if (filtered.length === 0) {
+container.innerHTML = `<div class="loader" style="color:var(--text-muted);">በዚህ ምድብ ምንም ጨዋታ አልተገኘም። "ሁሉም" የሚለውን ይጫኑ።</div>`;
+return;
+}
+
+container.innerHTML = filtered.map(m => {
+const isFootball = m.sport === 'FOOTBALL';
+const isOpen = expandedIds.has(m.id) ? 'open' : '';
+return `<div class="match-card ${m.isLive ? 'is-live-card' : ''}">
+<div class="match-meta">
+<span>${m.league}</span>
+<span class="${m.isLive ? 'live-badge' : ''}">${m.isLive ? '● LIVE ' + m.timeText : m.timeText}</span>
+</div>
+<div class="teams-row">
+<div class="team-names">
+<div>${m.home}</div>
+<div>${m.away}</div>
+</div>
+<div class="match-score">${m.isLive ? `<div>${m.homeScore}</div><div>${m.awayScore}</div>` : 'VS'}</div>
+</div>
+${renderOddButtons(m, '1X2', m.odds.main, m.odds.main.length === 2 ? 'market-grid-2' : 'market-grid-3')}
+<button class="more-markets-btn" onclick="toggleExtra('${m.id}')">+ ሁሉም ምርጫዎች (Double Chance, GG, Cards, Corners, 1st/2nd Half) ▼</button>
+<div class="extra-markets ${isOpen}" id="extra-${m.id}">
+${isFootball ? `
+<div class="market-group"><div class="market-title">Double Chance (ድርብ እድል)</div>${renderOddButtons(m, 'Double Chance', m.odds.doubleChance, 'market-grid-3')}</div>
+<div class="market-group"><div class="market-title">GG / NG (ሁለቱም ቡድኖች ያገባሉ)</div>${renderOddButtons(m, 'GG/NG', m.odds.ggNg, 'market-grid-2')}</div>
+<div class="market-group"><div class="market-title">Over / Under Goals (የጎል ብዛት)</div>${renderOddButtons(m, 'Goals O/U', m.odds.goalsOU, 'market-grid-2')}</div>
+<div class="market-group"><div class="market-title">🟨 Yellow & 🟥 Red Cards (ቢጫ እና ቀይ ካርዶች)</div>${renderOddButtons(m, 'Cards', m.odds.cards, 'market-grid-2')}</div>
+<div class="market-group"><div class="market-title">🚩 Corners (የማዕዘን ምቶች)</div>${renderOddButtons(m, 'Corners', m.odds.corners, 'market-grid-2')}</div>
+<div class="market-group"><div class="market-title">1st Half & 2nd Half (1ኛ እና 2ኛ አጋማሽ)</div>${renderOddButtons(m, 'Halves', m.odds.halves, 'market-grid-3')}</div>
+<div class="market-group"><div class="market-title">Handicap, 1st Goal & Odd/Even</div>${renderOddButtons(m, 'Specials', m.odds.extras, 'market-grid-2')}</div>
+<div class="market-group"><div class="market-title">Correct Score (ትክክለኛ ውጤት)</div>${renderOddButtons(m, 'Correct Score', m.odds.correctScore, 'market-grid-3')}</div>
+` : `
+<div class="market-group"><div class="market-title">Over / Under Total Points</div>${renderOddButtons(m, 'Total O/U', m.odds.goalsOU.slice(0,4), 'market-grid-2')}</div>
+<div class="market-group"><div class="market-title">Handicap & Odd/Even</div>${renderOddButtons(m, 'Specials', m.odds.extras, 'market-grid-2')}</div>
+`}
+</div>
+</div>`;
+}).join('');
+}
+
+function updateSlipUI() {
+document.getElementById('slipCount').innerText = slip.length;
+const totalOdd = slip.reduce((acc, item) => acc * item.odd, 1);
+document.getElementById('totalOddDisplay').innerText = totalOdd.toFixed(2);
+
+const slipItems = document.getElementById('slipItems');
+const stakeSection = document.getElementById('stakeSection');
+
+if (slip.length === 0) {
+slipItems.innerHTML = `<p style="text-align:center;color:var(--text-muted);padding:20px;">ቲኬትዎ ባዶ ነው። ከጨዋታዎች ላይ ኦድ ይምረጡ።</p>`;
+stakeSection.style.display = 'none';
+return;
+}
+
+stakeSection.style.display = 'block';
+slipItems.innerHTML = slip.map((s, idx) => `<div class="slip-item"><div><div style="font-size:13px;font-weight:700;">${s.matchTitle}</div><div style="font-size:12px;color:var(--vamos-green);">${s.market}: <strong>${s.pick}</strong> @ ${s.odd.toFixed(2)}</div></div><button class="remove-pick" onclick="removePick(${idx})">✕</button></div>`).join('');
+
+const stake = parseFloat(document.getElementById('stakeInput').value) || 0;
+const rawWin = stake * totalOdd;
+const bonus = slip.length >= 3 ? rawWin * 0.05 : 0;
+const finalWin = rawWin + bonus;
+
+document.getElementById('modalTotalOdd').innerText = totalOdd.toFixed(2);
+document.getElementById('bonusDisplay').innerText = bonus.toFixed(2) + ' ብር';
+document.getElementById('potentialWin').innerText = finalWin.toFixed(2) + ' ብር';
+}
+
+function removePick(idx) { slip.splice(idx, 1); updateSlipUI(); renderMatches(); }
+function clearSlip() { slip = []; updateSlipUI(); renderMatches(); }
+function setStake(val) { document.getElementById('stakeInput').value = val; updateSlipUI(); }
+function openSlip() { updateSlipUI(); document.getElementById('slipModal').classList.add('open'); }
+function closeSlip() { document.getElementById('slipModal').classList.remove('open'); }
+
+function addBalance() {
+balance += 500;
+localStorage.setItem('vamos_bal', balance);
+document.getElementById('balanceDisplay').innerText = balance.toFixed(2);
+alert('500.00 ብር ወደ ሂሳብዎ ተጨምሯል!');
+}
+
+function placeBet() {
+const stake = parseFloat(document.getElementById('stakeInput').value) || 0;
+if (stake < 5) return alert('ዝቅተኛው መመደቢያ 5 ብር ነው!');
+if (stake > balance) return alert('በቂ ሂሳብ የለዎትም! ከላይ "+ ሙላ" የሚለውን ይጫኑ።');
+
+const totalOdd = slip.reduce((acc, item) => acc * item.odd, 1);
+const finalWin = (stake * totalOdd) + (slip.length >= 3 ? stake * totalOdd * 0.05 : 0);
+
+balance -= stake;
+localStorage.setItem('vamos_bal', balance);
+document.getElementById('balanceDisplay').innerText = balance.toFixed(2);
+
+const ticket = {
+id: 'VM-' + Math.floor(100000 + Math.random() * 900000),
+date: new Date().toLocaleString(),
+picks: [...slip],
+stake: stake.toFixed(2),
+totalOdd: totalOdd.toFixed(2),
+win: finalWin.toFixed(2),
+status: 'LIVE / በሂደት ላይ'
+};
+
+betHistory.unshift(ticket);
+localStorage.setItem('vamos_hist', JSON.stringify(betHistory));
+document.getElementById('histCount').innerText = betHistory.length;
+
+alert(`✅ ውርርድዎ በተሳካ ሁኔታ ተመዝግቧል!\nየቲኬት ቁጥር: ${ticket.id}\nአሸናፊ ክፍያ: ${ticket.win} ብር`);
+clearSlip();
+closeSlip();
+}
+
+function openHistory() {
+const list = document.getElementById('historyList');
+if (betHistory.length === 0) {
+list.innerHTML = `<p style="text-align:center;color:var(--text-muted);padding:20px;">እስካሁን የተወራረዱት ቲኬት የለም።</p>`;
+} else {
+list.innerHTML = betHistory.map(t => `<div class="history-card"><div style="display:flex;justify-content:space-between;color:var(--gold);font-weight:bold;margin-bottom:5px;"><span>ቲኬት: ${t.id}</span><span>${t.status}</span></div><div style="color:var(--text-muted);font-size:11px;margin-bottom:6px;">${t.date}</div>${t.picks.map(p => `<div>• ${p.matchTitle} — <strong>${p.pick}</strong> (${p.odd})</div>`).join('')}<div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border-color);display:flex;justify-content:space-between;"><span>መደብ: ${t.stake} ብር | ኦድ: ${t.totalOdd}</span><strong style="color:var(--vamos-green);">ክፍያ: ${t.win} ብር</strong></div></div>`).join('');
+}
+document.getElementById('historyModal').classList.add('open');
+}
+
+function closeHistory() { document.getElementById('historyModal').classList.remove('open'); }
+
+loadGlobalMatches();
+setInterval(loadGlobalMatches, 60000);
+</script>
+</body>
