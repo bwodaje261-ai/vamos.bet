@@ -763,4 +763,190 @@ correctScore: [
 ]
 };
 }
+async function loadGlobalMatches() {
+const endpoints = [
+{ url: 'https://espn.com', sport: 'FOOTBALL', league: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League' },
+{ url: 'https://espn.com', sport: 'FOOTBALL', league: '🇪🇸 La Liga' },
+{ url: 'https://espn.com', sport: 'FOOTBALL', league: '🇮🇹 Serie A' },
+{ url: 'https://espn.com', sport: 'FOOTBALL', league: '🇩🇪 Bundesliga' },
+{ url: 'https://espn.com', sport: 'FOOTBALL', league: '🇫🇷 Ligue 1' },
+{ url: 'https://espn.com', sport: 'FOOTBALL', league: '🇪🇺 Champions League' },
+{ url: 'https://espn.com', sport: 'BASKETBALL', league: '🇺🇸 NBA Basketball' }
+];
+
+let fetched = [];
+try {
+const responses = await Promise.allSettled(endpoints.map(ep => fetch(ep.url).then(r => r.json())));
+responses.forEach((res, idx) => {
+if (res.status === 'fulfilled' && res.value && res.value.events) {
+const ep = endpoints[idx];
+res.value.events.forEach(ev => {
+const comp = ev.competitions[0];
+const homeObj = comp.competitors.find(c => c.homeAway === 'home');
+const awayObj = comp.competitors.find(c => c.homeAway === 'away');
+const home = homeObj ? homeObj.team.shortDisplayName : 'Home';
+const away = awayObj ? awayObj.team.shortDisplayName : 'Away';
+const homeScore = parseInt(homeObj ? homeObj.score : '0', 10);
+const awayScore = parseInt(awayObj ? awayObj.score : '0', 10);
+const state = ev.status.type.state;
+const statusText = ev.status.type.shortDetail;
+
+if (state !== 'post') {
+fetched.push({
+id: ev.id,
+sport: ep.sport,
+league: ep.league,
+home: home,
+away: away,
+homeScore: homeScore,
+awayScore: awayScore,
+isLive: state === 'in',
+minute: 0,
+timeText: statusText,
+fromApi: true,
+odds: generateOdds(home, away, ep.sport)
+});
+}
+});
+}
+});
+} catch (e) {}
+
+const activeLivePool = [
+{ id: 'eth1', sport: 'FOOTBALL', league: '🇪🇹 Ethiopian Premier League', home: 'Saint George', away: 'Ethiopian Coffee', homeScore: 1, awayScore: 1, isLive: true, minute: 64, timeText: "64'", odds: generateOdds('Saint George', 'Ethiopian Coffee', 'FOOTBALL') },
+{ id: 'pl1', sport: 'FOOTBALL', league: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League', home: 'Arsenal', away: 'Liverpool', homeScore: 2, awayScore: 1, isLive: true, minute: 72, timeText: "72'", odds: generateOdds('Arsenal', 'Liverpool', 'FOOTBALL') },
+{ id: 'll1', sport: 'FOOTBALL', league: '🇪🇸 La Liga', home: 'Real Madrid', away: 'FC Barcelona', homeScore: 1, awayScore: 2, isLive: true, minute: 53, timeText: "53'", odds: generateOdds('Real Madrid', 'FC Barcelona', 'FOOTBALL') },
+{ id: 'ucl1', sport: 'FOOTBALL', league: '🇪🇺 Champions League', home: 'Bayern Munich', away: 'Manchester City', homeScore: 0, awayScore: 0, isLive: true, minute: 38, timeText: "38'", odds: generateOdds('Bayern Munich', 'Manchester City', 'FOOTBALL') },
+{ id: 'ten1', sport: 'TENNIS', league: '🎾 ATP World Tour', home: 'Carlos Alcaraz', away: 'Jannik Sinner', homeScore: 1, awayScore: 0, isLive: true, minute: 0, timeText: 'Set 2 • 4-3', odds: generateOdds('Carlos Alcaraz', 'Jannik Sinner', 'TENNIS') },
+{ id: 'nba1', sport: 'BASKETBALL', league: '🇺🇸 NBA Live', home: 'LA Lakers', away: 'Golden State Warriors', homeScore: 88, awayScore: 84, isLive: true, minute: 0, timeText: 'Q3 04:12', odds: generateOdds('LA Lakers', 'Golden State Warriors', 'BASKETBALL') },
+{ id: 'eth2', sport: 'FOOTBALL', league: '🇪🇹 Ethiopian Premier League', home: 'Fasil Kenema', away: 'Bahir Dar Kenema', homeScore: 0, awayScore: 0, isLive: false, minute: 0, timeText: 'ዛሬ 10:00', odds: generateOdds('Fasil Kenema', 'Bahir Dar Kenema', 'FOOTBALL') }
+];
+
+const merged = [...fetched];
+activeLivePool.forEach(item => {
+if (!merged.some(m => m.home === item.home && m.away === item.away)) merged.push(item);
+});
+
+allMatches = merged;
+document.getElementById('liveCount').innerText = allMatches.filter(m => m.isLive).length;
+document.getElementById('allCount').innerText = allMatches.length;
+renderMatches();
+}
+
+setInterval(() => {
+document.getElementById('liveClock').innerText = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+allMatches.forEach(m => {
+if (m.isLive) {
+if (!m.fromApi && m.sport === 'FOOTBALL' && m.minute < 90) {
+m.minute += 1;
+m.timeText = m.minute + "'";
+}
+m.odds.main.forEach(o => {
+const delta = (Math.random() - 0.5) * 0.08;
+const nextVal = Math.max(1.08, +(o.val + delta).toFixed(2));
+o.dir = nextVal > o.val ? 'odd-up' : (nextVal < o.val ? 'odd-down' : '');
+o.val = nextVal;
+});
+}
+});
+renderMatches();
+}, 15000);
+
+function setSport(sport, el) {
+currentSport = sport;
+document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+el.classList.add('active');
+renderMatches();
+}
+
+function setTab(tab, el) {
+currentTab = tab;
+document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+el.classList.add('active');
+renderMatches();
+}
+
+function isSelected(matchId, marketName, label) {
+return slip.some(s => s.matchId === matchId && s.market === marketName && s.pick === label);
+}
+
+function togglePick(matchId, matchTitle, marketName, label, odd) {
+const existingIdx = slip.findIndex(s => s.matchId === matchId);
+if (existingIdx > -1) {
+const samePick = slip[existingIdx].market === marketName && slip[existingIdx].pick === label;
+slip.splice(existingIdx, 1);
+if (!samePick) slip.push({ matchId: matchId, matchTitle: matchTitle, market: marketName, pick: label, odd: odd });
+} else {
+slip.push({ matchId: matchId, matchTitle: matchTitle, market: marketName, pick: label, odd: odd });
+}
+updateSlipUI();
+renderMatches();
+}
+
+function renderOddButtons(match, marketName, list, gridClass) {
+return `<div class="${gridClass}">` + list.map(item => {
+const sel = isSelected(match.id, marketName, item.label) ? 'selected' : '';
+const safeTitle = `${match.home} vs ${match.away}`.replace(/'/g, "");
+return `<button class="odd-btn ${sel}" onclick="togglePick('${match.id}', '${safeTitle}', '${marketName}', '${item.label}', ${item.val})"><span>${item.label}</span><span class="${item.dir || ''}">${item.val.toFixed(2)}</span></button>`;
+}).join('') + `</div>`;
+}
+
+function toggleExtra(id) {
+expandedIds.has(id) ? expandedIds.delete(id) : expandedIds.add(id);
+const el = document.getElementById('extra-' + id);
+if (el) el.classList.toggle('open');
+}
+
+function renderMatches() {
+const container = document.getElementById('matchesContainer');
+const q = document.getElementById('searchInput').value.toLowerCase();
+
+const filtered = allMatches.filter(m => {
+if (currentSport !== 'ALL' && m.sport !== currentSport) return false;
+if (currentTab === 'LIVE' && !m.isLive) return false;
+if (currentTab === 'UPCOMING' && m.isLive) return false;
+if (q && !(`${m.home} ${m.away} ${m.league}`.toLowerCase().includes(q))) return false;
+return true;
+});
+
+if (filtered.length === 0) {
+container.innerHTML = `<div class="loader" style="color:var(--text-muted);">ምንም ጨዋታ አልተገኘም።</div>`;
+return;
+}
+
+container.innerHTML = filtered.map(m => {
+const isFootball = m.sport === 'FOOTBALL';
+const isOpen = expandedIds.has(m.id) ? 'open' : '';
+return `<div class="match-card ${m.isLive ? 'is-live-card' : ''}">
+<div class="match-meta"><span>${m.league}</span><span class="${m.isLive ? 'live-badge' : ''}">${m.isLive ? '● LIVE ' + m.timeText : m.timeText}</span></div>
+<div class="teams-row">
+<div class="team-names"><div>${m.home}</div><div>${m.away}</div></div>
+<div class="match-score">${m.isLive ? `<div>${m.homeScore}</div><div>${m.awayScore}</div>` : 'VS'}</div>
+</div>
+${renderOddButtons(m, '1X2', m.odds.main, m.odds.main.length === 2 ? 'market-grid-2' : 'market-grid-3')}
+<button class="more-markets-btn" onclick="toggleExtra('${m.id}')">+ ሁሉም ምርጫዎች (Double Chance, GG, Cards, Corners, 1st/2nd Half) ▼</button>
+<div class="extra-markets ${isOpen}" id="extra-${m.id}">
+${isFootball ? `
+<div class="market-group"><div class="market-title">Double Chance</div>${renderOddButtons(m, 'Double Chance', m.odds.doubleChance, 'market-grid-3')}</div>
+<div class="market-group"><div class="market-title">GG / NG</div>${renderOddButtons(m, 'GG/NG', m.odds.ggNg, 'market-grid-2')}</div>
+<div class="market-group"><div class="market-title">Over / Under Goals</div>${renderOddButtons(m, 'Goals O/U', m.odds.goalsOU, 'market-grid-2')}</div>
+<div class="market-group"><div class="market-title">🟨 Yellow & 🟥 Red Cards</div>${renderOddButtons(m, 'Cards', m.odds.cards, 'market-grid-2')}</div>
+<div class="market-group"><div class="market-title">🚩 Corners</div>${renderOddButtons(m, 'Corners', m.odds.corners, 'market-grid-2')}</div>
+<div class="market-group"><div class="market-title">1st Half & 2nd Half</div>${renderOddButtons(m, 'Halves', m.odds.halves, 'market-grid-3')}</div>
+<div class="market-group"><div class="market-title">Handicap, 1st Goal & Odd/Even</div>${renderOddButtons(m, 'Specials', m.odds.extras, 'market-grid-2')}</div>
+<div class="market-group"><div class="market-title">Correct Score</div>${renderOddButtons(m, 'Correct Score', m.odds.correctScore, 'market-grid-3')}</div>
+` : `
+<div class="market-group"><div class="market-title">Total Points O/U</div>${renderOddButtons(m, 'Total O/U', m.odds.goalsOU.slice(0,4), 'market-grid-2')}</div>
+<div class="market-group"><div class="market-title">Handicap & Odd/Even</div>${renderOddButtons(m, 'Specials', m.odds.extras, 'market-grid-2')}</div>
+`}
+</div></div>`;
+}).join('');
+}
+
+function updateSlipUI() {
+document.getElementById('slipCount').innerText = slip.length;
+const totalOdd = slip.reduce((acc, item) => acc * item.odd, 1);
+document.getElementById('totalOddDisplay').innerText = totalOdd.toFixed(2);
+
+const slipItems = document.getElementById('slipItems');
 
