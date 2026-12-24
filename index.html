@@ -257,3 +257,248 @@
             font-weight: bold;
             cursor: pointer;
         }
+
+          /* Betting Slip & Side Panel */
+        .betslip-panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+            position: sticky;
+            top: 65px;
+        }
+        .slip-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        .slip-count {
+            background: var(--primary-green);
+            color: #000;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+        }
+        .slip-items {
+            max-height: 280px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .slip-item {
+            background: var(--bg-card);
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            border-left: 3px solid var(--primary-green);
+            position: relative;
+        }
+        .remove-odd {
+            position: absolute;
+            top: 6px;
+            right: 8px;
+            color: var(--live-red);
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .stake-box {
+            background: var(--bg-dark);
+            padding: 10px;
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .quick-stakes {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+        }
+        .quick-stake-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: white;
+            padding: 5px;
+            border-radius: 4px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+        .stake-input-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .stake-input {
+            width: 110px;
+            padding: 6px;
+            border-radius: 4px;
+            border: 1px solid var(--primary-green);
+            background: var(--bg-panel);
+            color: var(--accent-yellow);
+            font-weight: bold;
+            text-align: right;
+        }
+        .calc-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .calc-row.total {
+            color: var(--primary-green);
+            font-weight: bold;
+            font-size: 14px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 6px;
+        }
+        .btn-place-bet {
+            width: 100%;
+            background: var(--primary-green);
+            color: #000;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-weight: 900;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        /* Modal for More Markets & My Bets */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+        .modal-content {
+            background: var(--bg-panel);
+            border: 1px solid var(--primary-green);
+            border-radius: 10px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 15px;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+        }
+        .market-group {
+            margin-bottom: 14px;
+        }
+        .market-title {
+            font-size: 12px;
+            color: var(--accent-yellow);
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+        .market-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">VAMOS<span>BET</span></div>
+        <div class="wallet-box">
+            <span>ቀሪ ሂሳብ: <span class="wallet-amount" id="balance">1000.00</span> ETB</span>
+            <button class="btn-deposit" onclick="depositMoney()">+ ገንዘብ ጨምር</button>
+        </div>
+    </header>
+
+    <div class="nav-bar">
+        <div class="nav-item active" onclick="switchTab('all', this)">ሁሉም ጨዋታዎች</div>
+        <div class="nav-item" onclick="switchTab('live', this)">ቀጥታ (LIVE) <span class="live-badge" id="liveCount">0</span></div>
+        <div class="nav-item" onclick="switchTab('upcoming', this)">የሚመጡ ጨዋታዎች</div>
+        <div class="nav-item" onclick="openMyBets()">የእኔ ትኬቶች (My Bets)</div>
+    </div>
+
+    <div class="container">
+        <div id="matchesSection">
+            <div class="controls-box">
+                <input type="text" class="search-input" id="searchInput" placeholder="ቡድን ወይም ሊግ ይፈልጉ (ምሳሌ፡ Arsenal, Real Madrid)..." onkeyup="renderMatches()">
+                <div class="league-pills" id="leaguePills">
+                    <div class="league-pill active" onclick="filterLeague('ALL', this)">ሁሉም ሊጎች</div>
+                    <div class="league-pill" onclick="filterLeague('Premier League', this)">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League</div>
+                    <div class="league-pill" onclick="filterLeague('La Liga', this)">🇪🇸 La Liga</div>
+                    <div class="league-pill" onclick="filterLeague('Champions League', this)">🇪🇺 Champions League</div>
+                    <div class="league-pill" onclick="filterLeague('Serie A', this)">🇮🇹 Serie A</div>
+                    <div class="league-pill" onclick="filterLeague('Bundesliga', this)">🇩🇪 Bundesliga</div>
+                </div>
+            </div>
+            <div id="matchesList"></div>
+        </div>
+
+        <div class="betslip-panel">
+            <div class="slip-header">
+                <span>የመወራረጃ ትኬት (Bet Slip)</span>
+                <span class="slip-count" id="slipCount">0</span>
+            </div>
+            <div class="slip-items" id="slipItems">
+                <p style="color:var(--text-muted); font-size:12px; text-align:center; padding:20px 0;">ለመወራረድ ከጨዋታዎቹ ላይ ኦድ (Odd) ይምረጡ</p>
+            </div>
+            <div class="stake-box">
+                <div class="quick-stakes">
+                    <button class="quick-stake-btn" onclick="setStake(20)">20 ETB</button>
+                    <button class="quick-stake-btn" onclick="setStake(50)">50 ETB</button>
+                    <button class="quick-stake-btn" onclick="setStake(100)">100 ETB</button>
+                    <button class="quick-stake-btn" onclick="setStake(500)">500 ETB</button>
+                </div>
+                <div class="stake-input-row">
+                    <span style="font-size:12px;">መደብ (Stake ETB):</span>
+                    <input type="number" id="stakeInput" class="stake-input" value="50" min="5" oninput="calculateSlip()">
+                </div>
+                <div class="calc-row">
+                    <span>ጠቅላላ ኦድ (Total Odds):</span>
+                    <span id="totalOdds" style="color:white; font-weight:bold;">0.00</span>
+                </div>
+                <div class="calc-row">
+                    <span>የመንግስት ታክስ (15% VAT):</span>
+                    <span id="taxAmount">0.00 ETB</span>
+                </div>
+                <div class="calc-row total">
+                    <span>ተጣራ አሸናፊ ገንዘብ (Net Win):</span>
+                    <span id="potentialWin">0.00 ETB</span>
+                </div>
+                <button class="btn-place-bet" onclick="placeBet()">ትኬት ቁረጥ (PLACE BET)</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="marketsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 id="modalMatchTitle" style="font-size:14px;">ተጨማሪ ገበያዎች</h4>
+                <button onclick="closeModal('marketsModal')" style="background:none; border:none; color:var(--live-red); font-size:18px; cursor:pointer;">✖</button>
+            </div>
+            <div id="modalMarketsBody"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="myBetsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 style="font-size:14px;">የተቆረጡ ትኬቶች (My Bets History)</h4>
+                <button onclick="closeModal('myBetsModal')" style="background:none; border:none; color:var(--live-red); font-size:18px; cursor:pointer;">✖</button>
+            </div>
+            <div id="myBetsBody"></div>
+        </div>
+    </div>
+      
