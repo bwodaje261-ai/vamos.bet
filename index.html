@@ -544,4 +544,223 @@ font-weight: bold;
 <input type="number" id="withAmount" class="form-input" placeholder="ማውጣት የሚፈልጉት ብር (ዝቅተኛ 50 ብር)">
 <input type="text" id="withPhone" class="form-input" placeholder="ብሩ የሚላክበት የቴሌብር ስልክ ቁጥር (09...)">
 <input type="text" id="withName" class="form-input" placeholder="የቴሌብር አካውንት ስም">
- 
+ <script>
+const ADMIN_PHONE = "0907075069";
+const ADMIN_PIN = "1234";
+
+let balance = parseFloat(localStorage.getItem('vamos_bal'));
+if (isNaN(balance)) balance = 0.00;
+let betHistory = JSON.parse(localStorage.getItem('vamos_hist')) || [];
+let transactions = JSON.parse(localStorage.getItem('vamos_tx')) || [];
+let allMatches = [];
+let slip = [];
+let expandedIds = new Set();
+let currentSport = 'ALL';
+let currentTab = 'LIVE';
+
+document.getElementById('balanceDisplay').innerText = balance.toFixed(2);
+document.getElementById('histCount').innerText = betHistory.length;
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function copyTelebirr() {
+navigator.clipboard.writeText(ADMIN_PHONE);
+alert("የቴሌብር ቁጥር 0907075069 ኮፒ ተደርጓል!");
+}
+
+function submitDeposit() {
+const amt = parseFloat(document.getElementById('depAmount').value);
+const phone = document.getElementById('depPhone').value.trim();
+const ref = document.getElementById('depRef').value.trim();
+if (!amt || amt < 10) return alert("ዝቅተኛው ማስገቢያ 10 ብር ነው!");
+if (!phone || !ref) return alert("እባክዎ ስልክ ቁጥር እና የቴሌብር Transaction ID ያስገቡ!");
+
+transactions.unshift({
+id: 'DEP-' + Date.now().toString().slice(-5),
+type: 'DEPOSIT',
+amount: amt,
+phone: phone,
+ref: ref,
+status: 'በመጠባበቅ ላይ (Pending)',
+date: new Date().toLocaleString()
+});
+localStorage.setItem('vamos_tx', JSON.stringify(transactions));
+alert("✅ የቴሌብር ክፍያ ጥያቄዎ ለ 0907075069 ተልኳል! እንደተረጋገጠ ሂሳብዎ ላይ ይገባል።");
+document.getElementById('depAmount').value = '';
+document.getElementById('depRef').value = '';
+closeModal('depositModal');
+}
+
+function submitWithdraw() {
+const amt = parseFloat(document.getElementById('withAmount').value);
+const phone = document.getElementById('withPhone').value.trim();
+const name = document.getElementById('withName').value.trim();
+if (!amt || amt < 50) return alert("ዝቅተኛው ማውጫ 50 ብር ነው!");
+if (amt > balance) return alert("በቂ ሂሳብ የለዎትም!");
+if (!phone || !name) return alert("እባክዎ የቴሌብር ስልክ ቁጥር እና ስም ያስገቡ!");
+
+balance -= amt;
+localStorage.setItem('vamos_bal', balance);
+document.getElementById('balanceDisplay').innerText = balance.toFixed(2);
+
+transactions.unshift({
+id: 'WTH-' + Date.now().toString().slice(-5),
+type: 'WITHDRAW',
+amount: amt,
+phone: phone,
+ref: name,
+status: 'በመላክ ላይ (Pending)',
+date: new Date().toLocaleString()
+});
+localStorage.setItem('vamos_tx', JSON.stringify(transactions));
+alert("✅ የገንዘብ ማውጫ ጥያቄዎ ተመዝግቧል! ከ 0907075069 በቴሌብር ይላክልዎታል።");
+closeModal('withdrawModal');
+}
+
+function openAdmin() {
+const pin = prompt("የአድሚን ሚስጥር ቁጥር (PIN) ያስገቡ:");
+if (pin !== ADMIN_PIN) return alert("የተሳሳተ PIN!");
+renderAdmin();
+openModal('adminModal');
+}
+
+function renderAdmin() {
+const box = document.getElementById('adminContent');
+let html = `<h4 style="color:var(--gold);margin-bottom:8px;">የቴሌብር ክፍያዎች (0907075069)</h4>`;
+if (transactions.length === 0) {
+html += `<p style="color:var(--text-muted);font-size:12px;margin-bottom:12px;">ምንም የክፍያ ጥያቄ የለም።</p>`;
+} else {
+html += transactions.map((tx, i) => `
+<div class="history-card">
+<div><strong>${tx.type}</strong>: ${tx.amount} ብር | ስልክ: ${tx.phone}</div>
+<div>Ref/ስም: <strong>${tx.ref}</strong> | ሁኔታ: ${tx.status}</div>
+${tx.status.includes('Pending') ? `
+<div style="margin-top:6px;display:flex;gap:6px;">
+<button class="deposit-btn" onclick="approveTx(${i})">✅ አጽድቅ (Approve)</button>
+<button class="deposit-btn" style="background:var(--live-red);" onclick="rejectTx(${i})">✕ ሰርዝ</button>
+</div>` : ''}
+</div>`).join('');
+}
+
+html += `<h4 style="color:var(--gold);margin:12px 0 8px;">የተወራረዱ ቲኬቶች ውሳኔ</h4>`;
+if (betHistory.length === 0) {
+html += `<p style="color:var(--text-muted);font-size:12px;">ምንም ቲኬት የለም።</p>`;
+} else {
+html += betHistory.map((t, i) => `
+<div class="history-card">
+<div><strong>${t.id}</strong> | መደብ: ${t.stake} ብር | ክፍያ: ${t.win} ብር</div>
+<div>ሁኔታ: <strong>${t.status}</strong></div>
+${t.status.includes('LIVE') ? `
+<div style="margin-top:6px;display:flex;gap:6px;">
+<button class="deposit-btn" onclick="settleTicket(${i}, true)">🏆 አሸንፏል (Won)</button>
+<button class="deposit-btn" style="background:var(--live-red);" onclick="settleTicket(${i}, false)">❌ ተሸንፏል (Lost)</button>
+</div>` : ''}
+</div>`).join('');
+}
+box.innerHTML = html;
+}
+
+function approveTx(idx) {
+const tx = transactions[idx];
+tx.status = 'ተረጋግጧል (Approved)';
+if (tx.type === 'DEPOSIT') {
+balance += tx.amount;
+localStorage.setItem('vamos_bal', balance);
+document.getElementById('balanceDisplay').innerText = balance.toFixed(2);
+}
+localStorage.setItem('vamos_tx', JSON.stringify(transactions));
+renderAdmin();
+}
+
+function rejectTx(idx) {
+transactions[idx].status = 'ተሰርዟል (Rejected)';
+localStorage.setItem('vamos_tx', JSON.stringify(transactions));
+renderAdmin();
+}
+
+function settleTicket(idx, won) {
+const t = betHistory[idx];
+if (won) {
+t.status = '🏆 አሸንፏል (WON)';
+balance += parseFloat(t.win);
+localStorage.setItem('vamos_bal', balance);
+document.getElementById('balanceDisplay').innerText = balance.toFixed(2);
+} else {
+t.status = '❌ ተሸንፏል (LOST)';
+}
+localStorage.setItem('vamos_hist', JSON.stringify(betHistory));
+renderAdmin();
+}
+
+function generateOdds(home, away, sport) {
+let hash = 0;
+const str = home + away;
+for (let i = 0; i < str.length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash);
+const r1 = (Math.abs(hash % 180) / 100);
+const r2 = (Math.abs((hash >> 3) % 190) / 100);
+const o1 = +(1.35 + r1).toFixed(2);
+const o2 = +(1.45 + r2).toFixed(2);
+const ox = +(2.95 + ((r1 + r2) / 3)).toFixed(2);
+const dc1x = +(1 + (o1 * ox) / (o1 + ox + 1.8)).toFixed(2);
+const dc12 = +(1 + (o1 * o2) / (o1 + o2 + 1.5)).toFixed(2);
+const dcx2 = +(1 + (ox * o2) / (ox + o2 + 1.8)).toFixed(2);
+
+return {
+main: sport === 'TENNIS'
+? [{ label: '1', val: o1, dir: '' }, { label: '2', val: o2, dir: '' }]
+: [{ label: '1', val: o1, dir: '' }, { label: 'X', val: ox, dir: '' }, { label: '2', val: o2, dir: '' }],
+doubleChance: [{ label: '1X', val: dc1x }, { label: '12', val: dc12 }, { label: 'X2', val: dcx2 }],
+ggNg: [
+{ label: 'GG (ሁለቱም ያገባሉ)', val: +(1.62 + (r1 % 0.5)).toFixed(2) },
+{ label: 'NG (አያገቡም)', val: +(1.95 + (r2 % 0.5)).toFixed(2) }
+],
+goalsOU: [
+{ label: 'Over 1.5', val: +(1.22 + (r1 % 0.25)).toFixed(2) },
+{ label: 'Under 1.5', val: +(3.40 + (r2 % 0.8)).toFixed(2) },
+{ label: 'Over 2.5', val: +(1.75 + (r1 % 0.45)).toFixed(2) },
+{ label: 'Under 2.5', val: +(1.95 + (r2 % 0.45)).toFixed(2) },
+{ label: 'Over 3.5', val: +(2.85 + (r1 % 0.7)).toFixed(2) },
+{ label: 'Under 3.5', val: +(1.35 + (r2 % 0.25)).toFixed(2) }
+],
+cards: [
+{ label: 'Yellow Over 3.5', val: +(1.72 + (r1 % 0.35)).toFixed(2) },
+{ label: 'Yellow Under 3.5', val: +(1.98 + (r2 % 0.35)).toFixed(2) },
+{ label: 'Yellow Over 4.5', val: +(2.35 + (r1 % 0.5)).toFixed(2) },
+{ label: 'Yellow Under 4.5', val: +(1.52 + (r2 % 0.25)).toFixed(2) },
+{ label: 'Red Card: YES', val: +(4.20 + (r1 % 1.2)).toFixed(2) },
+{ label: 'Red Card: NO', val: +(1.18 + (r2 % 0.12)).toFixed(2) }
+],
+corners: [
+{ label: 'Corners Over 8.5', val: +(1.58 + (r1 % 0.3)).toFixed(2) },
+{ label: 'Corners Under 8.5', val: +(2.20 + (r2 % 0.4)).toFixed(2) },
+{ label: 'Corners Over 9.5', val: +(1.88 + (r1 % 0.35)).toFixed(2) },
+{ label: 'Corners Under 9.5', val: +(1.82 + (r2 % 0.35)).toFixed(2) }
+],
+halves: [
+{ label: '1st Half: 1', val: +(o1 + 0.55).toFixed(2) },
+{ label: '1st Half: X', val: +(2.10 + (r1 % 0.3)).toFixed(2) },
+{ label: '1st Half: 2', val: +(o2 + 0.60).toFixed(2) },
+{ label: '2nd Half: 1', val: +(o1 + 0.40).toFixed(2) },
+{ label: '2nd Half: X', val: +(2.35 + (r2 % 0.3)).toFixed(2) },
+{ label: '2nd Half: 2', val: +(o2 + 0.45).toFixed(2) }
+],
+extras: [
+{ label: 'Handicap 1 (-1.5)', val: +(o1 + 1.15).toFixed(2) },
+{ label: 'Handicap 2 (+1.5)', val: +(1.40 + (r2 % 0.3)).toFixed(2) },
+{ label: '1st Goal: Home', val: +(1.65 + (r1 % 0.4)).toFixed(2) },
+{ label: '1st Goal: Away', val: +(2.05 + (r2 % 0.5)).toFixed(2) },
+{ label: 'Goals: Odd (ጎዶሎ)', val: 1.90 },
+{ label: 'Goals: Even (ሙሉ)', val: 1.85 }
+],
+correctScore: [
+{ label: 'Score 1-0', val: +(6.50 + r1).toFixed(2) },
+{ label: 'Score 2-1', val: +(8.00 + r2).toFixed(2) },
+{ label: 'Score 1-1', val: +(6.00 + r1).toFixed(2) },
+{ label: 'Score 2-0', val: +(7.50 + r2).toFixed(2) },
+{ label: 'Score 0-1', val: +(8.50 + r1).toFixed(2) },
+{ label: 'Score 0-0', val: +(9.50 + r2).toFixed(2) }
+]
+};
+}
+
