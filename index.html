@@ -449,4 +449,75 @@ body {
 </style>
 </head>
 
-  
+ <body>
+
+<!-- Side Drawer Menu -->
+<div class="drawer-overlay" id="overlay" onclick="toggleDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head">
+    <div class="logo">VAMO<span>BET</span></div>
+    <button class="close-btn" onclick="toggleDrawer()">✕</button>
+  </div>
+  <div class="drawer-promo" onclick="openWallet('deposit');toggleDrawer()">
+    <span>🔥</span> PROMOTIONS & TELEBIRR
+  </div>
+  <div class="drawer-link" onclick="filterTab('all');toggleDrawer()">
+    <span>⚽</span> SPORT
+  </div>
+  <div class="drawer-link" onclick="filterTab('live');toggleDrawer()">
+    <span>📡</span> LIVE MATCHES
+  </div>
+  <div class="drawer-link" onclick="openWallet('deposit');toggleDrawer()">
+    <span>💳</span> DEPOSIT (TELEBIRR)
+  </div>
+  <div class="drawer-link" onclick="openWallet('withdraw');toggleDrawer()">
+    <span>💸</span> WITHDRAW (TELEBIRR)
+  </div>
+  <div class="drawer-link" onclick="openSlip();toggleDrawer()">
+    <span>🎫</span> COUPON CHECK / SLIP
+  </div>
+</div>
+
+<!-- Top Header -->
+<header class="header">
+  <div class="header-left">
+    <button class="menu-btn" onclick="toggleDrawer()">☰</button>
+    <div class="logo">VAMO<span>BET</span></div>
+  </div>
+  <div class="header-right">
+    <button class="btn-wallet" onclick="openWallet('deposit')">
+      <span id="balDisplay">0.00</span> ETB
+    </button>
+    <button class="btn-reg" onclick="openWallet('deposit')">+ DEPOSIT</button>
+  </div>
+</header>
+
+<!-- Top Categories Bar -->
+<div class="top-cats">
+  <div class="cat-item active" onclick="filterTab('all', this)">
+    <span class="cat-icon">🏠</span>HOME
+  </div>
+  <div class="cat-item" onclick="filterTab('all', this)">
+    <span class="cat-icon">⚽</span>SPORT
+  </div>
+  <div class="cat-item" onclick="filterTab('live', this)">
+    <span class="cat-icon">📡</span>LIVE
+  </div>
+  <div class="cat-item" onclick="openWallet('deposit')">
+    <span class="cat-icon">📲</span>TELEBIRR
+  </div>
+  <div class="cat-item" onclick="openSlip()">
+    <span class="cat-icon">🎫</span>MY BETS
+  </div>
+</div>
+
+<!-- Promo Banner -->
+<div class="banner">
+  <h2>10,000+ GAMES</h2>
+  <p>WAITING FOR YOU • INSTANT TELEBIRR PAYOUT</p>
+  <button class="banner-btn" onclick="openWallet('deposit')">DEPOSIT NOW</button>
+</div>
+
+<div class="sec-title" id="secTitle">HOT & UPCOMING EVENTS</div>
+<div id="matchesList"></div>
+ 
