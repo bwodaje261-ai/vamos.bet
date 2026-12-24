@@ -798,3 +798,120 @@ body {
     <div id="gBody" style="font-size:13px;line-height:1.6;"></div>
   </div>
 </div>
+<script>
+let bal = parseFloat(localStorage.getItem('vb_bal')) || 0;
+let slip = [];
+let curMatch = null;
+
+const matches = [
+  {
+    id: 1, cat: 'hot', live: false, boosted: true,
+    league: "Football | England | Premier League",
+    time: "26.12.2026 15:30", more: "+1194",
+    home: "Aston Villa", away: "Leeds United",
+    o1: 2.13, ox: 3.39, o2: 3.16,
+    o1x: 1.34, o12: 1.31, ox2: 1.68,
+    up1: [1.50, 3.39, 1.87], up2: [1.95, 3.39, 2.75]
+  },
+  {
+    id: 2, cat: 'live', live: true, boosted: false,
+    league: "Football | Israel | Liga Bet",
+    time: "24.12.2026 21:00 (LIVE)", more: "+182",
+    home: "Ironi Beit Dagan", away: "Beitar Ramat Gan",
+    o1: 1.32, ox: 4.79, o2: 7.04,
+    o1x: 1.07, o12: 1.15, ox2: 2.95,
+    up1: [1.18, 4.79, 4.20], up2: [1.28, 4.79, 6.10]
+  },
+  {
+    id: 3, cat: 'upcoming', live: false, boosted: true,
+    league: "Football | Egypt | Premier League",
+    time: "24.12.2026 21:00", more: "+492",
+    home: "Petrojet", away: "Modern Sport FC",
+    o1: 3.29, ox: 2.95, o2: 2.16,
+    o1x: 1.60, o12: 1.36, ox2: 1.30,
+    up1: [2.25, 2.95, 1.62], up2: [2.95, 2.95, 1.98]
+  }
+];
+
+function syncBal() {
+  document.getElementById('balTop').innerText = bal.toFixed(2);
+  document.getElementById('mBal').innerText = bal.toFixed(2);
+  localStorage.setItem('vb_bal', bal);
+}
+
+function isSel(id, mkt, pick) {
+  return slip.some(s => s.id === id && s.mkt === mkt && s.pick === pick) ? 'selected' : '';
+}
+
+function renderList(filter = 'all', q = '') {
+  const box = document.getElementById('matchesBox');
+  box.innerHTML = '';
+  if (filter === 'results') {
+    box.innerHTML = `
+      <div class="match-card">
+        <div class="match-meta"><span>England | Premier League</span><span style="color:#00ff66;">FT 2 - 1</span></div>
+        <div class="match-teams">Arsenal <span>vs</span> Chelsea</div>
+      </div>`;
+    return;
+  }
+  const list = matches.filter(m => {
+    const matchQ = (m.home + m.away + m.league).toLowerCase().includes(q.toLowerCase());
+    if (!matchQ) return false;
+    if (filter === 'live') return m.live;
+    if (filter === 'boosted') return m.boosted;
+    if (filter === 'hot') return m.cat === 'hot';
+    return true;
+  });
+
+  list.forEach(m => {
+    const tName = `${m.home} vs ${m.away}`;
+    box.innerHTML += `
+      <div class="match-card">
+        <div class="match-meta">
+          <span>${m.league}</span>
+          <span class="match-more" onclick="openDetail(${m.id})">${m.more}</span>
+        </div>
+        <div class="match-meta">
+          <span style="color:${m.live ? '#00ff66' : '#a39eb0'};">🕒 ${m.time}</span>
+        </div>
+        <div class="match-teams" onclick="openDetail(${m.id})">${m.home} <span>vs</span> ${m.away}</div>
+        <div class="odds-scroll">
+          <div class="market-grp half">
+            <div class="m-lbl">Match Result</div>
+            <div class="odds-3">
+              <div class="odd-btn ${isSel(m.id,'1X2','1')}" onclick="pickOdd(${m.id},'1X2','1',${m.o1},'${tName}')"><span class="odd-lbl">1</span><span class="odd-val">${m.o1.toFixed(2)}</span></div>
+              <div class="odd-btn ${isSel(m.id,'1X2','X')}" onclick="pickOdd(${m.id},'1X2','X',${m.ox},'${tName}')"><span class="odd-lbl">X</span><span class="odd-val">${m.ox.toFixed(2)}</span></div>
+              <div class="odd-btn ${isSel(m.id,'1X2','2')}" onclick="pickOdd(${m.id},'1X2','2',${m.o2},'${tName}')"><span class="odd-lbl">2</span><span class="odd-val">${m.o2.toFixed(2)}</span></div>
+            </div>
+          </div>
+          <div class="market-grp half">
+            <div class="m-lbl">Double Chance</div>
+            <div class="odds-3">
+              <div class="odd-btn ${isSel(m.id,'DC','1X')}" onclick="pickOdd(${m.id},'DC','1X',${m.o1x},'${tName}')"><span class="odd-lbl">1X</span><span class="odd-val">${m.o1x.toFixed(2)}</span></div>
+              <div class="odd-btn ${isSel(m.id,'DC','12')}" onclick="pickOdd(${m.id},'DC','12',${m.o12},'${tName}')"><span class="odd-lbl">12</span><span class="odd-val">${m.o12.toFixed(2)}</span></div>
+              <div class="odd-btn ${isSel(m.id,'DC','X2')}" onclick="pickOdd(${m.id},'DC','X2',${m.ox2},'${tName}')"><span class="odd-lbl">X2</span><span class="odd-val">${m.ox2.toFixed(2)}</span></div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  });
+}
+
+function openDetail(id) {
+  curMatch = matches.find(m => m.id === id);
+  document.getElementById('homeView').style.display = 'none';
+  document.getElementById('detailView').style.display = 'block';
+  document.getElementById('detLeague').innerText = curMatch.league;
+  document.getElementById('detTeams').innerHTML = `${curMatch.home} <span>vs</span> ${curMatch.away}`;
+  document.getElementById('detTime').innerText = curMatch.time;
+  renderDetailMarkets('Main');
+}
+
+function closeDetail() {
+  curMatch = null;
+  document.getElementById('detailView').style.display = 'none';
+  document.getElementById('homeView').style.display = 'block';
+  renderList();
+}
+
+  
