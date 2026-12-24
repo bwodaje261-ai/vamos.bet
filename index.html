@@ -33,3 +33,44 @@
         .odd-btn span.val { font-weight: bold; color: #00e676; }
         .odd-btn.selected { background: #00a859; border-color: #00e676; }
         .odd-btn.selected span.label, .odd-btn.selected span.val { color: #ffffff; }
+        /* የታችኛው ቲኬት (Bet Slip Bar & Modal) */
+        .betslip-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #00a859; color: #fff; padding: 15px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; cursor: pointer; z-index: 200; box-shadow: 0 -2px 10px rgba(0,0,0,0.5); }
+        .badge { background: #121619; color: #00e676; padding: 3px 9px; border-radius: 50%; margin-right: 8px; }
+
+        /* ቲኬቱ ሲከፈት የሚታይ ሳጥን */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 300; justify-content: center; align-items: flex-end; }
+        .modal-content { background: #1e262d; width: 100%; max-width: 600px; border-radius: 15px 15px 0 0; padding: 20px; max-height: 85vh; overflow-y: auto; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 10px; margin-bottom: 15px; }
+        .close-btn { background: none; border: none; color: #ff5252; font-size: 22px; cursor: pointer; }
+        
+        .slip-item { background: #263038; padding: 10px; border-radius: 6px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+        .remove-item { color: #ff5252; cursor: pointer; font-weight: bold; margin-left: 10px; }
+        
+        .calc-box { background: #161c22; padding: 12px; border-radius: 8px; margin-top: 15px; }
+        .input-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .stake-input { width: 120px; padding: 8px; border-radius: 5px; border: 1px solid #00a859; background: #263038; color: #fff; font-size: 16px; text-align: right; }
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 14px; }
+        .win-amount { color: #00e676; font-size: 18px; font-weight: bold; }
+        .place-bet-btn { width: 100%; background: #00e676; color: #121619; border: none; padding: 14px; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .place-bet-btn:disabled { background: #555; color: #888; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">VAMOS<span>BET</span></div>
+        <div class="balance-box">ሂሳብ: <span class="balance-amount" id="userBalance">1000.00</span> ብር</div>
+    </header>
+
+    <div class="leagues-bar">
+        <button class="league-btn active" onclick="filterMatches('all', this)">ሁሉም ጨዋታዎች</button>
+        <button class="league-btn" onclick="filterMatches('EPL', this)">ፕሪሚየር ሊግ</button>
+        <button class="league-btn" onclick="filterMatches('LaLiga', this)">ላሊጋ</button>
+        <button class="league-btn" onclick="filterMatches('UCL', this)">ቻምፒዮንስ ሊግ</button>
+    </div>
+
+    <div class="container" id="matchesContainer">
+        <!-- ጨዋታዎች በ JavaScript እዚህ ይገባሉ -->
+    </div>
+
+        
