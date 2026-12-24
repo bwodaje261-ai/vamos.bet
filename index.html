@@ -110,3 +110,150 @@
             50% { opacity: 0.4; }
             100% { opacity: 1; }
         }
+        /* Main Layout */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            padding: 12px;
+        }
+        @media (min-width: 850px) {
+            .container {
+                grid-template-columns: 2fr 1fr;
+            }
+        }
+        /* League Filter & Search */
+        .controls-box {
+            background: var(--bg-panel);
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .search-input {
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-dark);
+            color: white;
+            font-size: 13px;
+        }
+        .league-pills {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+        .league-pill {
+            background: var(--bg-card);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .league-pill.active {
+            background: var(--primary-green);
+            color: #000;
+            border-color: var(--primary-green);
+        }
+        /* Match Card */
+        .match-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            transition: 0.2s;
+        }
+        .match-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding-bottom: 5px;
+        }
+        .match-time.live {
+            color: var(--live-red);
+            font-weight: bold;
+        }
+        .teams-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .team-names {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .match-score {
+            background: var(--bg-dark);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-weight: bold;
+            color: var(--accent-yellow);
+            font-size: 14px;
+            text-align: center;
+            min-width: 45px;
+        }
+        /* Odds Grid */
+        .odds-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr) auto;
+            gap: 6px;
+            align-items: center;
+        }
+        .odd-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 8px 6px;
+            color: var(--text-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            font-size: 12px;
+            transition: 0.15s;
+        }
+        .odd-btn:hover {
+            background: var(--bg-hover);
+        }
+        .odd-btn.selected {
+            background: var(--primary-green);
+            color: #000;
+            font-weight: bold;
+            border-color: var(--primary-green);
+        }
+        .odd-label {
+            color: var(--text-muted);
+            font-size: 11px;
+        }
+        .odd-btn.selected .odd-label {
+            color: #000;
+        }
+        .more-btn {
+            background: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            color: var(--accent-yellow);
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+        }
