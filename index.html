@@ -598,5 +598,78 @@ body {
     <button class="action-btn" onclick="placeBet()">ውርርድ ቁረጥ (PLACE BET)</button>
   </div>
 </div>
+<script>
+let balance = parseFloat(localStorage.getItem('vamo_bal')) || 0;
+let slip = [];
+
+const matches = [
+  {
+    id: 1, live: false,
+    league: "Football • England Premier League",
+    time: "26.12.2026 15:30", more: "+1194",
+    home: "Aston Villa", away: "Leeds United",
+    o1: 2.13, ox: 3.39, o2: 3.16
+  },
+  {
+    id: 2, live: true,
+    league: "Football • Israel Liga Bet (LIVE 64')",
+    time: "LIVE 2 - 1", more: "+182",
+    home: "Ironi Beit Dagan", away: "Beitar Ramat Gan",
+    o1: 1.32, ox: 4.79, o2: 7.04
+  },
+  {
+    id: 3, live: false,
+    league: "Football • Egypt Premier League",
+    time: "24.12.2026 21:00", more: "+492",
+    home: "Petrojet", away: "Modern Sport FC",
+    o1: 3.29, ox: 2.95, o2: 2.16
+  },
+  {
+    id: 4, live: true,
+    league: "Football • Spain La Liga (LIVE 38')",
+    time: "LIVE 1 - 1", more: "+850",
+    home: "Real Madrid", away: "Real Sociedad",
+    o1: 1.55, ox: 4.10, o2: 5.80
+  }
+];
+
+function updateBalUI() {
+  document.getElementById('balDisplay').innerText = balance.toFixed(2);
+  document.getElementById('modalBal').innerText = balance.toFixed(2);
+  localStorage.setItem('vamo_bal', balance);
+}
+
+function renderMatches(filter = 'all') {
+  const list = document.getElementById('matchesList');
+  list.innerHTML = '';
+  const filtered = filter === 'live' ? matches.filter(m => m.live) : matches;
+  
+  filtered.forEach(m => {
+    const isSel = (pick) => slip.some(s => s.id === m.id && s.pick === pick) ? 'selected' : '';
+    list.innerHTML += `
+      <div class="match-card">
+        <div class="match-meta">
+          <span>${m.league}</span>
+          <span class="match-more">${m.more}</span>
+        </div>
+        <div class="match-meta">
+          <span style="color:${m.live ? '#00ff66' : '#9e9aa8'};font-weight:bold;">🕒 ${m.time}</span>
+        </div>
+        <div class="match-teams">${m.home} <span>vs</span> ${m.away}</div>
+        <div class="market-lbl"><span>Match Result</span></div>
+        <div class="odds-row">
+          <div class="odd-btn ${isSel('1')}" onclick="toggleOdd(${m.id},'1',${m.o1},'${m.home} vs ${m.away}')">
+            <span class="odd-lbl">1</span><span class="odd-val">${m.o1.toFixed(2)}</span>
+          </div>
+          <div class="odd-btn ${isSel('X')}" onclick="toggleOdd(${m.id},'X',${m.ox},'${m.home} vs ${m.away}')">
+            <span class="odd-lbl">X</span><span class="odd-val">${m.ox.toFixed(2)}</span>
+          </div>
+          <div class="odd-btn ${isSel('2')}" onclick="toggleOdd(${m.id},'2',${m.o2},'${m.home} vs ${m.away}')">
+            <span class="odd-lbl">2</span><span class="odd-val">${m.o2.toFixed(2)}</span>
+          </div>
+        </div>
+      </div>`;
+  });
+}
 
 
