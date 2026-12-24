@@ -1,3 +1,90 @@
+<div class="container">
+  <div class="header">
+    <h2>🐾✨ የ200 ቆንጆ ውሾች እሽቅድምድም ✨🐾</h2>
+    <div class="stats-bar">
+      <span>💳 ቀሪ ነጥብ: <span class="bal" id="balDisplay">200</span></span>
+      <button class="bonus-btn" id="bonusBtn" onclick="claimBonus()">🎁 +200 ነፃ ቦነስ</button>
+      <span>💰 መደብ: 20 ነጥብ</span>
+    </div>
+    <div class="info-bar">
+      <span id="distDisplay">📏 ርቀት: --m</span>
+      <span id="timeDisplay">⏰ ሰዓት: --:--</span>
+      <span id="estDisplay">⏱️ ግምት: --s</span>
+    </div>
+    <div class="disclaimer">⚠️ ለመዝናኛ በነጥብ ብቻ የሚሰራ ነው፤ እውነተኛ ገንዘብ የለውም።</div>
+  </div>
+
+  <div id="menuSection"></div>
+
+  <div class="track-box" id="trackSection">
+    <h3 style="margin:0 0 10px 0; font-size:15px; text-align:center; color:#fbbf24;" id="raceHeader">🚦 ውድድሩ ተጀምሯል...</h3>
+    <div id="lanesContainer"></div>
+  </div>
+
+  <div class="result-box" id="resultSection">
+    <div id="resultContent"></div>
+    <button class="action-btn" onclick="startNewRound()">🔄 በአዲስ ዙር ድጋሚ ተጫወት</button>
+  </div>
+</div>
+
+<script>
+const PREFIXES = [
+  { title: "⚡ ፈጣኑ", desc: "እንደ መብረቅ የሚምዘገዘግ" },
+  { title: "👑 ንጉሡ", desc: "ግርማ ሞገስ ያለው ሯጭ" },
+  { title: "💎 ውዱ", desc: "የውድድሩ ፈርጥ" },
+  { title: "🔥 እሳቱ", desc: "የማይቀመስ ፍጥነት ያለው" },
+  { title: "🌟 ኮከቡ", desc: "ሁሌም የሚያበራ ሯጭ" },
+  { title: "🚀 ሮኬቱ", desc: "እንደ ሚሳኤል የሚወነጨፍ" },
+  { title: "🍀 ዕድለኛው", desc: "የድል ተስፋ ያለው" },
+  { title: "🌪️ አውሎ ነፋሱ", desc: "መንገዱን የሚጠርግ ሯጭ" },
+  { title: "🎀 ቆንጆው", desc: "ውብና ቀልጣፋ ቡችላ" },
+  { title: "🏆 ሻምፒዮኑ", desc: "ለድል የተፈጠረ ሯጭ" }
+];
+
+const NAMES = [
+  "ቦልት (Bolt)", "ፕሪንስ (Prince)", "ቤላ (Bella)", "ቴዲ (Teddy)", "ሉና (Luna)",
+  "ላኪ (Lucky)", "ሮኪ (Rocky)", "ዳይመንድ (Diamond)", "ፍላሽ (Flash)", "ካንዲ (Candy)",
+  "ሲምባ (Simba)", "ዴዚ (Daisy)", "ቶርናዶ (Tornado)", "ኮኮ (Coco)", "ስታር (Star)",
+  "ፎክሲ (Foxy)", "ባብልስ (Bubbles)", "ቻምፕ (Champ)", "ማክስ (Max)", "ሻዶው (Shadow)"
+];
+
+const ALL_200_DOGS = [];
+let idCounter = 0;
+for (let p of PREFIXES) {
+  for (let n of NAMES) {
+    ALL_200_DOGS.push({ id: idCounter++, name: `${p.title} ${n}`, desc: p.desc });
+  }
+}
+
+const STAKE = 20;
+let balance = parseInt(localStorage.getItem("dog_race_bal")) || 200;
+let currentDogs = [];
+let currentDistance = 400;
+let raceStartTime = "";
+
+function updateBalUI() {
+  localStorage.setItem("dog_race_bal", balance);
+  document.getElementById("balDisplay").innerText = balance + " ነጥብ";
+  document.getElementById("bonusBtn").style.display = balance < STAKE ? "inline-block" : "none";
+}
+
+function claimBonus() {
+  if (balance < STAKE) {
+    balance = 200;
+    updateBalUI();
+    alert("🎁 200 ነፃ የመጫወቻ ነጥብ ተሞልቶልዎታል!");
+  }
+}
+
+function getEthiopiaTime() {
+  const now = new Date();
+  let h = now.getHours();
+  let m = String(now.getMinutes()).padStart(2, "0");
+  let s = String(now.getSeconds()).padStart(2, "0");
+  let ethH = (h + 6) % 12 || 12;
+  let period = (h >= 6 && h < 18) ? "ቀን" : "ምሽት";
+  return `${ethH}:${m}:${s} (${period})`;
+}
 
 
 function startNewRound() {
