@@ -207,3 +207,116 @@
             box-shadow: 0 0 10px rgba(0, 255, 102, 0.5);
         }
 
+        /* የጨዋታ ካርድ (Match Card) */
+        .match-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-glow);
+            border-radius: 10px;
+            padding: 11px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            transition: transform 0.15s;
+        }
+        .match-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            color: var(--cyan-glow);
+            font-weight: 700;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 5px;
+            margin-bottom: 8px;
+        }
+        .time-live {
+            color: var(--live-red);
+            font-weight: 900;
+        }
+        .teams-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .team-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 14px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+        .score-badge {
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 900;
+            min-width: 50px;
+            text-align: center;
+        }
+        /* የኦድ ቁልፎች እና ደማቅ አረንጓዴ ቁጥሮች (Bold Green Odds) */
+        .odds-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr) auto;
+            gap: 6px;
+            align-items: center;
+        }
+        .odd-btn {
+            background: linear-gradient(180deg, #101b2d 0%, #09101c 100%);
+            border: 1px solid rgba(0, 255, 102, 0.35);
+            border-radius: 7px;
+            padding: 9px 7px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .odd-btn:hover {
+            border-color: var(--neon-green);
+            background: rgba(0, 255, 102, 0.12);
+        }
+        .odd-label {
+            color: #cfd8dc;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        /* ቁጥሮቹ በአረንጓዴ ቀለም ጎላ ጎላ ብለው እንዲታዩ */
+        .odd-value {
+            color: var(--neon-green);
+            font-size: 15px;
+            font-weight: 900;
+            letter-spacing: 0.3px;
+            text-shadow: 0 0 8px rgba(0, 255, 102, 0.45);
+        }
+        /* ኦዱ ሲመረጥ (Selected State) */
+        .odd-btn.selected {
+            background: linear-gradient(45deg, #00e676, #00ff66);
+            border-color: #ffffff;
+            box-shadow: 0 0 12px rgba(0, 255, 102, 0.75);
+        }
+        .odd-btn.selected .odd-label {
+            color: #000000;
+            font-weight: 900;
+        }
+        .odd-btn.selected .odd-value {
+            color: #000000;
+            text-shadow: none;
+            font-size: 15px;
+            font-weight: 900;
+        }
+        .more-markets-btn {
+            background: linear-gradient(180deg, #263238 0%, #11171a 100%);
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            padding: 9px 10px;
+            border-radius: 7px;
+            font-size: 11px;
+            font-weight: 900;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
