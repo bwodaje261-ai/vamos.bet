@@ -89,5 +89,52 @@
         </select>
         <button onclick="fetchRealMatches()">100% እውነተኛ ጨዋታዎችን አምጣ</button>
     </div>
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('all', this)">ሁሉም ጨዋታዎች</button>
+        <button class="tab-btn" onclick="switchTab('live', this)"><span class="live-dot"></span>LIVE (ቀጥታ)</button>
+        <button class="tab-btn" onclick="switchTab('upcoming', this)">የሚመጡ ጨዋታዎች</button>
+    </div>
+
+    <div class="main-layout">
+        <div class="matches-column" id="matchesContainer"></div>
+
+        <!-- በኮምፒውተር በቀኝ በኩል፣ በስልክ ተከፍቶ የሚታይ ቲኬት -->
+        <div class="desktop-slip" id="slipBox">
+            <div class="slip-header">
+                <h3>የውርርድ ቲኬት (<span id="deskCount">0</span>)</h3>
+                <button class="close-mobile-slip" onclick="toggleMobileSlip(false)">✖</button>
+            </div>
+            <div id="slipList"></div>
+            <div class="calc-box">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <span>መወራረጃ ብር (Stake):</span>
+                    <input type="number" id="stake" class="stake-input" value="50" oninput="calcWin()">
+                </div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:6px; font-size:14px;">
+                    <span>ጠቅላላ ኦድ:</span><span id="modalOdd" style="font-weight:bold;">1.00</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:6px; font-size:13px; color:#ff8a80;">
+                    <span>ታክስ (15% ከ1000 ብር በላይ):</span><span id="taxTxt">0.00 ብር</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:16px; font-weight:bold; color:#00e676; border-top:1px solid #333; padding-top:8px;">
+                    <span>የሚያሸንፉት (Net Win):</span><span id="netWin">0.00 ብር</span>
+                </div>
+                <button class="place-bet-btn" onclick="placeBet()">ውርርዱን ቆርጥ (Place Bet)</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="mobile-bar" onclick="toggleMobileSlip(true)">
+        <div><span class="badge" id="mobCount">0</span> የውርርድ ቲኬት</div>
+        <div>ጠቅላላ ኦድ: <span id="barOdd">1.00</span> ▲</div>
+    </div>
+
+    <script>
+        let balance = 1000.00;
+        let slip = [];
+        let currentTab = 'all';
+        let expandedMatches = {};
+        let matchesData = [];
+
 
 
