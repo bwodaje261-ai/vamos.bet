@@ -294,3 +294,159 @@ body {
   color: #00ff66;
   font-size: 17px;
 }
+/* Bottom Fixed Menu */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 62px;
+  background: #211e2c;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 150;
+}
+.b-item {
+  text-align: center;
+  color: var(--text-gray);
+  font-size: 10px;
+  font-weight: bold;
+  cursor: pointer;
+  position: relative;
+}
+.b-item.active {
+  color: #00ff66;
+}
+.b-icon {
+  font-size: 20px;
+  display: block;
+  margin-bottom: 2px;
+}
+.slip-badge {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  background: #00ff66;
+  color: #000;
+  font-size: 11px;
+  font-weight: 900;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Modals (Telebirr & Bet Slip) */
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  z-index: 300;
+  align-items: flex-end;
+}
+.modal.open {
+  display: flex;
+}
+.modal-box {
+  background: #232030;
+  width: 100%;
+  max-height: 88vh;
+  overflow-y: auto;
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+  border-top: 2px solid #00ff66;
+  padding: 16px;
+}
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 12px;
+}
+.modal-head h3 {
+  color: #00ff66;
+  font-size: 16px;
+}
+.close-btn {
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 22px;
+  cursor: pointer;
+}
+.tb-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.tb-tab {
+  flex: 1;
+  padding: 10px;
+  background: #332e44;
+  border: none;
+  color: #fff;
+  font-weight: bold;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.tb-tab.active {
+  background: #00ff66;
+  color: #000;
+}
+.tb-box {
+  background: #191722;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px dashed #00ff66;
+  margin-bottom: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.tb-num {
+  color: #00ff66;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+.inp {
+  width: 100%;
+  padding: 11px;
+  margin-bottom: 10px;
+  background: #191722;
+  border: 1px solid #48425c;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 14px;
+}
+.action-btn {
+  width: 100%;
+  padding: 12px;
+  background: #00ff66;
+  color: #000;
+  border: none;
+  border-radius: 6px;
+  font-weight: 900;
+  font-size: 14px;
+  cursor: pointer;
+}
+.slip-item {
+  background: #191722;
+  padding: 10px;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-left: 3px solid #00ff66;
+}
+</style>
+</head>
+
+  
