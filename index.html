@@ -575,3 +575,93 @@ body {
 </style>
 </head>
 
+<body>
+
+<!-- Side Drawer Menu (Image 1) -->
+<div class="overlay" id="overlay" onclick="toggleDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="d-head">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="x-btn" onclick="toggleDrawer()">✕</button>
+      <div class="logo">VAMO<span>BET</span></div>
+    </div>
+    <select class="lang-sel" onchange="alert('Language changed to: '+this.value)">
+      <option value="EN">🇬🇧 EN ⌄</option>
+      <option value="AM">🇪🇹 AM ⌄</option>
+    </select>
+  </div>
+  <div class="d-promo" onclick="openWallet('deposit');toggleDrawer()">
+    <span>🔥</span> PROMOTIONS (TELEBIRR BONUS)
+  </div>
+  <div class="d-item" onclick="showHome('all');toggleDrawer()">
+    <div><span class="ico">⚽</span>SPORT</div><span>⌄</span>
+  </div>
+  <div class="d-item" onclick="showHome('live');toggleDrawer()">
+    <div><span class="ico">📡</span>LIVE</div>
+  </div>
+  <div class="d-item" onclick="openGameModal('CASINO');toggleDrawer()">
+    <div><span class="ico">🎰</span>CASINO</div>
+  </div>
+  <div class="d-item" onclick="openGameModal('LIVE CASINO');toggleDrawer()">
+    <div><span class="ico">🃏</span>LIVE CASINO</div>
+  </div>
+  <div class="d-item" onclick="openGameModal('VIRTUAL SPORT');toggleDrawer()">
+    <div><span class="ico">🎮</span>VIRTUAL SPORT</div>
+  </div>
+  <div class="d-item" onclick="openSlip();toggleDrawer()">
+    <div><span class="ico">🎫</span>COUPON CHECK</div>
+  </div>
+  <div class="d-item" onclick="openWallet('withdraw');toggleDrawer()">
+    <div><span class="ico">💸</span>TELEBIRR WITHDRAW</div>
+  </div>
+</div>
+
+<!-- Top Header (Images 2-8) -->
+<header class="header">
+  <div class="h-left">
+    <button class="icon-btn" onclick="toggleDrawer()">☰</button>
+    <div class="logo" onclick="showHome('all')">VAMO<span>BET</span></div>
+    <button class="icon-btn" onclick="toggleSearch()">🔍</button>
+  </div>
+  <div class="h-right">
+    <button class="btn-login" onclick="openWallet('deposit')">
+      <span id="balTop">0.00</span> ETB
+    </button>
+    <button class="btn-login" onclick="openAuth('login')">LOGIN</button>
+    <button class="btn-reg" onclick="openAuth('reg')">REGISTER</button>
+  </div>
+</header>
+
+<!-- Search Box -->
+<div class="search-bar" id="searchBar">
+  <input type="text" id="searchInp" onkeyup="searchMatch()" placeholder="Search team or league (e.g. Aston Villa)...">
+</div>
+
+<!-- Top Icon Categories (Images 7 & 8) -->
+<div class="top-cats">
+  <div class="cat-item active" onclick="showHome('all', this)">
+    <span class="cat-icon">🏠</span>HOME
+  </div>
+  <div class="cat-item" onclick="showHome('all', this)">
+    <span class="cat-icon">⚽</span>SPORT
+  </div>
+  <div class="cat-item" onclick="showHome('live', this)">
+    <span class="cat-icon">📡</span>LIVE
+  </div>
+  <div class="cat-item" onclick="openGameModal('CASINO')">
+    <span class="cat-icon">🎰</span>CASINO
+  </div>
+  <div class="cat-item" onclick="openGameModal('LIVE CASINO')">
+    <span class="cat-icon">🃏</span>LIVE CASINO
+  </div>
+</div>
+
+<!-- Sport Filter Sub-Tabs (Images 2, 3, 4, 5, 6) -->
+<div class="sub-tabs">
+  <div class="sub-tab" onclick="showHome('live', this)">Live</div>
+  <div class="sub-tab active" onclick="showHome('prematch', this)">Prematch</div>
+  <div class="sub-tab" onclick="showHome('hot', this)">Hot & Top</div>
+  <div class="sub-tab" onclick="showHome('boosted', this)">Boosted Odds <span class="new-tag">NEW</span></div>
+  <div class="sub-tab" onclick="showHome('upcoming', this)">Upcoming</div>
+  <div class="sub-tab" onclick="showHome('results', this)">Results</div>
+</div>
