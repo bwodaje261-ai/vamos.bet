@@ -520,4 +520,83 @@ body {
 
 <div class="sec-title" id="secTitle">HOT & UPCOMING EVENTS</div>
 <div id="matchesList"></div>
- 
+ <!-- Bottom Fixed Navigation -->
+<nav class="bottom-nav">
+  <div class="b-item active" onclick="filterTab('all')">
+    <span class="b-icon">⚽</span>SPORT
+  </div>
+  <div class="b-item" onclick="filterTab('live')">
+    <span class="b-icon">📡</span>LIVE
+  </div>
+  <div class="b-item" onclick="openSlip()">
+    <span class="b-icon">🎫</span>BET SLIP
+    <span class="slip-badge" id="slipCount">0</span>
+  </div>
+  <div class="b-item" onclick="openWallet('deposit')">
+    <span class="b-icon">💰</span>WALLET
+  </div>
+  <div class="b-item" onclick="openWallet('withdraw')">
+    <span class="b-icon">💸</span>CASHOUT
+  </div>
+</nav>
+
+<!-- Telebirr Deposit / Withdraw Modal -->
+<div class="modal" id="walletModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>TELEBIRR WALLET (0907075069)</h3>
+      <button class="close-btn" onclick="closeModals()">✕</button>
+    </div>
+    <div class="tb-tabs">
+      <button class="tb-tab active" id="tabDep" onclick="switchTb('deposit')">
+        DEPOSIT (ገቢ)
+      </button>
+      <button class="tb-tab" id="tabWit" onclick="switchTb('withdraw')">
+        WITHDRAW (ወጪ)
+      </button>
+    </div>
+
+    <!-- Deposit Form -->
+    <div id="depForm">
+      <div class="tb-box">
+        በቴሌብር ወደዚህ ቁጥር ብር ይላኩና የደረሰኝ ቁጥሩን (Transaction ID) ያስገቡ፦<br>
+        <div class="tb-num">0907075069</div>
+      </div>
+      <input type="number" id="depAmt" class="inp" placeholder="የብር መጠን (ለምሳሌ 100)">
+      <input type="text" id="depTx" class="inp" placeholder="Telebirr Transaction ID (ለምሳሌ BGH892K1)">
+      <button class="action-btn" onclick="handleDeposit()">ገቢ አረጋግጥ (CONFIRM DEPOSIT)</button>
+    </div>
+
+    <!-- Withdraw Form -->
+    <div id="witForm" style="display:none;">
+      <div class="tb-box">
+        ወጪ የሚደረግበት ዋና ቴሌብር ቁጥር፦ <b style="color:#00ff66;">0907075069</b><br>
+        ያለዎት ቀሪ ሂሳብ፦ <b id="modalBal" style="color:#00ff66;">0.00</b> ETB
+      </div>
+      <input type="tel" id="witPhone" class="inp" placeholder="የእርስዎ ቴሌብር ስልክ ቁጥር (09...)">
+      <input type="number" id="witAmt" class="inp" placeholder="ወጪ የሚሆን የብር መጠን">
+      <button class="action-btn" onclick="handleWithdraw()">ወጪ ይሁንልኝ (REQUEST WITHDRAW)</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bet Slip Modal -->
+<div class="modal" id="slipModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>BET SLIP (የውርርድ ቲኬት)</h3>
+      <button class="close-btn" onclick="closeModals()">✕</button>
+    </div>
+    <div id="slipItems"></div>
+    <div style="margin:10px 0;font-size:13px;">
+      ጠቅላላ ኦድ (Total Odds): <b id="totOdds" style="color:#00ff66;font-size:16px;">1.00</b>
+    </div>
+    <input type="number" id="stakeInp" class="inp" value="20" oninput="calcWin()" placeholder="መወራረጃ ብር (Stake)">
+    <div style="margin-bottom:12px;font-size:14px;">
+      አሸናፊ ሲሆኑ የሚያገኙት (Possible Win): <b id="posWin" style="color:#00ff66;font-size:18px;">0.00</b> ETB
+    </div>
+    <button class="action-btn" onclick="placeBet()">ውርርድ ቁረጥ (PLACE BET)</button>
+  </div>
+</div>
+
+
