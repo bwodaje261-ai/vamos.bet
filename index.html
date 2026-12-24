@@ -530,3 +530,199 @@
     </style>
 </head>
 
+<body>
+    <header>
+        <div class="logo">VAMOS<span>BET</span></div>
+        <div class="wallet-controls">
+            <div class="balance-display">ሂሳብ: <span id="userBalance">1000.00</span> ETB</div>
+            <button class="btn-top btn-deposit" onclick="openModal('depositModal')">+ ገቢ</button>
+            <button class="btn-top btn-withdraw" onclick="openModal('withdrawModal')">- ወጪ</button>
+        </div>
+    </header>
+
+    <div class="promo-banner">
+        🔥 እስከ 100% የብዙ ጨዋታ ቦነስ (Multi-Bet Bonus) | በቴሌብር እና በባንክ ፈጣን ገቢ እና ወጪ! 🔥
+    </div>
+
+    <div class="nav-tabs">
+        <div class="nav-tab active" onclick="setTab('all', this)">ሁሉም ጨዋታዎች</div>
+        <div class="nav-tab" onclick="setTab('live', this)">ቀጥታ (LIVE) <span class="live-badge" id="liveCounter">0</span></div>
+        <div class="nav-tab" onclick="setTab('upcoming', this)">የሚመጡ</div>
+        <div class="nav-tab" onclick="openMyBets()">የእኔ ትኬቶች</div>
+        <div class="nav-tab" onclick="openModal('checkTicketModal')">ትኬት ፈትሽ</div>
+    </div>
+
+    <div class="main-grid">
+        <div id="leftColumn">
+            <div class="filter-panel">
+                <input type="text" class="search-bar" id="searchBox" placeholder="ቡድን ወይም ሊግ ይፈልጉ (ምሳሌ፡ Arsenal, ቅዱስ ጊዮርጊስ, Real Madrid)..." onkeyup="renderMatches()">
+                <div class="league-scroll">
+                    <div class="league-chip active" onclick="setLeague('ALL', this)">ሁሉም ሊጎች</div>
+                    <div class="league-chip" onclick="setLeague('Ethiopian Premier League', this)">🇪🇹 የኢትዮጵያ ፕሪሚየር ሊግ</div>
+                    <div class="league-chip" onclick="setLeague('Premier League', this)">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League</div>
+                    <div class="league-chip" onclick="setLeague('La Liga', this)">🇪🇸 La Liga</div>
+                    <div class="league-chip" onclick="setLeague('Champions League', this)">🇪🇺 Champions League</div>
+                    <div class="league-chip" onclick="setLeague('Serie A', this)">🇮🇹 Serie A</div>
+                    <div class="league-chip" onclick="setLeague('Bundesliga', this)">🇩🇪 Bundesliga</div>
+                </div>
+            </div>
+            <div id="matchesContainer"></div>
+        </div>
+
+        <div id="rightColumn">
+            <div class="betslip-box" id="betSlipSection">
+                <div class="slip-top">
+                    <span>የመወራረጃ ትኬት (BET SLIP)</span>
+                    <span class="slip-badge" id="slipCountBadge">0</span>
+                </div>
+                <div class="slip-list" id="slipListContainer">
+                    <p style="color:var(--text-gray); font-size:12px; text-align:center; padding:18px 0;">ለመወራረድ ከጨዋታዎቹ ላይ አረንጓዴውን ኦድ (Odd) ይንኩ</p>
+                </div>
+                <div class="calc-panel">
+                    <div class="quick-amounts">
+                        <button class="q-btn" onclick="setStakeAmount(20)">20</button>
+                        <button class="q-btn" onclick="setStakeAmount(50)">50</button>
+                        <button class="q-btn" onclick="setStakeAmount(100)">100</button>
+                        <button class="q-btn" onclick="setStakeAmount(500)">500</button>
+                    </div>
+                    <div class="stake-row">
+                        <span>መደብ (Stake ETB):</span>
+                        <input type="number" id="stakeInput" class="stake-field" value="50" min="5" oninput="updateCalculations()">
+                    </div>
+                    <div class="summary-line">
+                        <span>ጠቅላላ ኦድ (Total Odds):</span>
+                        <span id="totalOddsText">0.00</span>
+                    </div>
+                    <div class="summary-line">
+                        <span>የመንግስት ታክስ (15% VAT):</span>
+                        <span id="vatText">0.00 ETB</span>
+                    </div>
+                    <div class="summary-line">
+                        <span>የብዙ ጨዋታ ቦነስ (Bonus):</span>
+                        <span id="bonusText">0.00 ETB</span>
+                    </div>
+                    <div class="summary-line grand-total">
+                        <span>ተጣራ አሸናፊ (Net Win):</span>
+                        <span id="netWinText">0.00 ETB</span>
+                    </div>
+                    <button class="btn-bet-now" onclick="submitBet()">ትኬት ቁረጥ (PLACE BET)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- የገንዘብ ማስገቢያ (Deposit Modal) -->
+    <div class="modal-overlay" id="depositModal">
+        <div class="modal-box">
+            <div class="modal-top">
+                <span>+ ገንዘብ ወደ ሂሳብ ማስገቢያ (Deposit)</span>
+                <button class="close-x" onclick="closeModal('depositModal')">✖</button>
+            </div>
+            <div class="form-group">
+                <label class="form-label">የክፍያ መንገድ ይምረጡ (Payment Method)</label>
+                <select id="depMethod" class="form-control">
+                    <option value="Telebirr">Telebirr (ቴሌብር)</option>
+                    <option value="CBE Birr">CBE Birr (ሲቢኢ ብር)</option>
+                    <option value="Chapa">Chapa (ቻፓ / ባንክ)</option>
+                    <option value="Amole">Amole (አሞሌ)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">የስልክ ቁጥር (Phone Number)</label>
+                <input type="tel" id="depPhone" class="form-control" placeholder="09..." value="09">
+            </div>
+            <div class="form-group">
+                <label class="form-label">የብር መጠን (Amount in ETB - ዝቅተኛ 10 ETB)</label>
+                <input type="number" id="depAmount" class="form-control" value="200" min="10">
+            </div>
+            <button class="btn-bet-now" onclick="processDeposit()">ገንዘብ አስገባ (DEPOSIT NOW)</button>
+        </div>
+    </div>
+
+    <!-- የገንዘብ ወጪ ማድረጊያ (Withdraw Modal) -->
+    <div class="modal-overlay" id="withdrawModal">
+        <div class="modal-box">
+            <div class="modal-top">
+                <span style="color:var(--gold);">- ገንዘብ ወጪ ማድረጊያ (Withdraw)</span>
+                <button class="close-x" onclick="closeModal('withdrawModal')">✖</button>
+            </div>
+            <div class="form-group">
+                <label class="form-label">ገንዘቡ የሚላክበት መንገድ</label>
+                <select id="withMethod" class="form-control">
+                    <option value="Telebirr">Telebirr (ቴሌብር)</option>
+                    <option value="CBE Bank">Commercial Bank of Ethiopia (ንግድ ባንክ)</option>
+                    <option value="Abyssinia Bank">Bank of Abyssinia (አቢሲኒያ ባንክ)</option>
+                    <option value="Awash Bank">Awash Bank (አዋሽ ባንክ)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">የስልክ ቁጥር ወይም የባንክ አካውንት ቁጥር</label>
+                <input type="text" id="withAccount" class="form-control" placeholder="09... ወይም 1000...">
+            </div>
+            <div class="form-group">
+                <label class="form-label">የሚወጣ የብር መጠን (ETB - ዝቅተኛ 50 ETB)</label>
+                <input type="number" id="withAmount" class="form-control" value="100" min="50">
+            </div>
+            <button class="btn-bet-now" style="background:linear-gradient(90deg, #ff9100, #ffd700);" onclick="processWithdraw()">ወጪ አድርግ (WITHDRAW NOW)</button>
+        </div>
+    </div>
+
+    <!-- ተጨማሪ ገበያዎች (More Markets Modal) -->
+    <div class="modal-overlay" id="moreMarketsModal">
+        <div class="modal-box">
+            <div class="modal-top">
+                <span id="modalMatchHeader">ተጨማሪ ገበያዎች</span>
+                <button class="close-x" onclick="closeModal('moreMarketsModal')">✖</button>
+            </div>
+            <div id="modalMarketsContent"></div>
+        </div>
+    </div>
+
+    <!-- የእኔ ትኬቶች (My Bets Modal) -->
+    <div class="modal-overlay" id="myBetsModal">
+        <div class="modal-box">
+            <div class="modal-top">
+                <span>የተቆረጡ ትኬቶች (My Bets & Cash Out)</span>
+                <button class="close-x" onclick="closeModal('myBetsModal')">✖</button>
+            </div>
+            <div id="myBetsContent"></div>
+        </div>
+    </div>
+
+    <!-- የትኬት ኮድ መፈተሻ (Check Ticket Modal) -->
+    <div class="modal-overlay" id="checkTicketModal">
+        <div class="modal-box">
+            <div class="modal-top">
+                <span>የትኬት ኮድ መፈተሻ (Check Ticket)</span>
+                <button class="close-x" onclick="closeModal('checkTicketModal')">✖</button>
+            </div>
+            <div class="form-group">
+                <label class="form-label">የትኬት ኮድ ያስገቡ (ምሳሌ፡ VB-123456)</label>
+                <input type="text" id="ticketSearchCode" class="form-control" placeholder="VB-...">
+            </div>
+            <button class="btn-bet-now" onclick="searchTicketCode()">ትኬቱን ፈልግ</button>
+            <div id="ticketSearchResult" style="margin-top:12px;"></div>
+        </div>
+    </div>
+
+    <!-- የስልክ የታችኛው ቋሚ ሜኑ (Bottom Navigation Bar) -->
+    <div class="bottom-nav">
+        <div class="b-nav-item active" onclick="window.scrollTo({top:0, behavior:'smooth'})">
+            <span class="b-nav-icon">⚽</span>
+            <span>ጨዋታዎች</span>
+        </div>
+        <div class="b-nav-item" onclick="document.getElementById('betSlipSection').scrollIntoView({behavior:'smooth'})">
+            <span class="b-nav-icon">🎫</span>
+            <span>ትኬት (<span id="bottomSlipCount">0</span>)</span>
+        </div>
+        <div class="b-nav-item" onclick="openMyBets()">
+            <span class="b-nav-icon">📋</span>
+            <span>የእኔ ትኬቶች</span>
+        </div>
+        <div class="b-nav-item" onclick="openModal('withdrawModal')">
+            <span class="b-nav-icon">💰</span>
+            <span>ወጪ/ገቢ</span>
+        </div>
+    </div>
+
+    
