@@ -914,4 +914,196 @@ function closeDetail() {
   renderList();
 }
 
-  
+  function renderDetailMarkets(tab, btn) {
+  if (btn) {
+    document.querySelectorAll('.m-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const m = curMatch;
+  const tName = `${m.home} vs ${m.away}`;
+  const box = document.getElementById('detailMarketsBox');
+
+  if (tab === 'Main') {
+    box.innerHTML = `
+      <div class="m-accordion">
+        <div class="acc-head"><span>Match Result</span><span>⌄</span></div>
+        <div class="odds-3">
+          <div class="odd-btn ${isSel(m.id,'1X2','1')}" onclick="pickOdd(${m.id},'1X2','1',${m.o1},'${tName}')"><span class="odd-lbl">1</span><span class="odd-val">${m.o1}</span></div>
+          <div class="odd-btn ${isSel(m.id,'1X2','X')}" onclick="pickOdd(${m.id},'1X2','X',${m.ox},'${tName}')"><span class="odd-lbl">X</span><span class="odd-val">${m.ox}</span></div>
+          <div class="odd-btn ${isSel(m.id,'1X2','2')}" onclick="pickOdd(${m.id},'1X2','2',${m.o2},'${tName}')"><span class="odd-lbl">2</span><span class="odd-val">${m.o2}</span></div>
+        </div>
+      </div>
+      <div class="m-accordion">
+        <div class="acc-head"><span>1UP <i class="info-i">i</i></span><div><span class="new-tag">NEW</span> ⌄</div></div>
+        <div class="odds-3">
+          <div class="odd-btn ${isSel(m.id,'1UP','1')}" onclick="pickOdd(${m.id},'1UP','1',${m.up1[0]},'${tName}')"><span class="odd-lbl">1</span><span class="odd-val">${m.up1[0]}</span></div>
+          <div class="odd-btn ${isSel(m.id,'1UP','X')}" onclick="pickOdd(${m.id},'1UP','X',${m.up1[1]},'${tName}')"><span class="odd-lbl">X</span><span class="odd-val">${m.up1[1]}</span></div>
+          <div class="odd-btn ${isSel(m.id,'1UP','2')}" onclick="pickOdd(${m.id},'1UP','2',${m.up1[2]},'${tName}')"><span class="odd-lbl">2</span><span class="odd-val">${m.up1[2]}</span></div>
+        </div>
+      </div>
+      <div class="m-accordion">
+        <div class="acc-head"><span>2UP <i class="info-i">i</i></span><div><span class="new-tag">NEW</span> ⌄</div></div>
+        <div class="odds-3">
+          <div class="odd-btn ${isSel(m.id,'2UP','1')}" onclick="pickOdd(${m.id},'2UP','1',${m.up2[0]},'${tName}')"><span class="odd-lbl">1</span><span class="odd-val">${m.up2[0]}</span></div>
+          <div class="odd-btn ${isSel(m.id,'2UP','X')}" onclick="pickOdd(${m.id},'2UP','X',${m.up2[1]},'${tName}')"><span class="odd-lbl">X</span><span class="odd-val">${m.up2[1]}</span></div>
+          <div class="odd-btn ${isSel(m.id,'2UP','2')}" onclick="pickOdd(${m.id},'2UP','2',${m.up2[2]},'${tName}')"><span class="odd-lbl">2</span><span class="odd-val">${m.up2[2]}</span></div>
+        </div>
+      </div>`;
+  } else {
+    box.innerHTML = `
+      <div class="m-accordion">
+        <div class="acc-head"><span>${tab} - Total Over/Under</span><span>⌄</span></div>
+        <div class="odds-3">
+          <div class="odd-btn ${isSel(m.id,tab,'Over')}" onclick="pickOdd(${m.id},'${tab}','Over',1.85,'${tName}')"><span class="odd-lbl">Over</span><span class="odd-val">1.85</span></div>
+          <div class="odd-btn ${isSel(m.id,tab,'Exact')}" onclick="pickOdd(${m.id},'${tab}','Exact',3.40,'${tName}')"><span class="odd-lbl">Exact</span><span class="odd-val">3.40</span></div>
+          <div class="odd-btn ${isSel(m.id,tab,'Under')}" onclick="pickOdd(${m.id},'${tab}','Under',1.95,'${tName}')"><span class="odd-lbl">Under</span><span class="odd-val">1.95</span></div>
+        </div>
+      </div>`;
+  }
+}
+
+function pickOdd(id, mkt, pick, odd, name) {
+  const idx = slip.findIndex(s => s.id === id && s.mkt === mkt);
+  if (idx > -1 && slip[idx].pick === pick) {
+    slip.splice(idx, 1);
+  } else if (idx > -1) {
+    slip[idx] = { id, mkt, pick, odd, name };
+  } else {
+    slip.push({ id, mkt, pick, odd, name });
+  }
+  document.getElementById('slipBadge').innerText = slip.length;
+  curMatch ? renderDetailMarkets(document.querySelector('.m-pill.active').innerText) : renderList();
+}
+
+function toggleDrawer() {
+  const d = document.getElementById('drawer');
+  const o = document.getElementById('overlay');
+  d.classList.toggle('open');
+  o.style.display = d.classList.contains('open') ? 'block' : 'none';
+}
+
+function toggleSearch() {
+  const sb = document.getElementById('searchBar');
+  sb.style.display = sb.style.display === 'block' ? 'none' : 'block';
+}
+
+function searchMatch() {
+  renderList('all', document.getElementById('searchInp').value);
+}
+
+function showHome(filter, el) {
+  closeDetail();
+  if (el) {
+    document.querySelectorAll('.sub-tab,.cat-item').forEach(x => x.classList.remove('active'));
+    el.classList.add('active');
+  }
+  renderList(filter);
+}
+
+function openWallet(tab) {
+  closeModals();
+  document.getElementById('walletModal').classList.add('open');
+  switchTb(tab);
+}
+
+function switchTb(tab) {
+  document.getElementById('tDep').classList.toggle('active', tab === 'deposit');
+  document.getElementById('tWit').classList.toggle('active', tab === 'withdraw');
+  document.getElementById('depBox').style.display = tab === 'deposit' ? 'block' : 'none';
+  document.getElementById('witBox').style.display = tab === 'withdraw' ? 'block' : 'none';
+}
+
+function doDeposit() {
+  const amt = parseFloat(document.getElementById('depAmt').value);
+  const tx = document.getElementById('depTx').value.trim();
+  if (!amt || amt < 10 || tx.length < 4) return alert("ትክክለኛ የብር መጠን እና Telebirr Transaction ID ያስገቡ!");
+  bal += amt;
+  syncBal();
+  alert(`ተሳክቷል! ወደ 0907075069 የተላከው ${amt} ETB (ID: ${tx}) ገቢ ሆኗል።`);
+  closeModals();
+}
+
+function doWithdraw() {
+  const ph = document.getElementById('witPhone').value.trim();
+  const amt = parseFloat(document.getElementById('witAmt').value);
+  if (!ph.startsWith('09') || ph.length < 10 || !amt || amt < 20 || amt > bal) {
+    return alert("ትክክለኛ 09... ስልክ ቁጥር እና በቂ ቀሪ ሂሳብ ያረጋግጡ!");
+  }
+  bal -= amt;
+  syncBal();
+  alert(`የወጪ ጥያቄ ተልኳል! ${amt} ETB ከ 0907075069 ወደ ${ph} በቴሌብር ይላካል።`);
+  closeModals();
+}
+
+function openAuth(type) {
+  closeModals();
+  document.getElementById('authTitle').innerText = type === 'login' ? 'LOGIN TO VAMOBET' : 'REGISTER NEW ACCOUNT';
+  document.getElementById('authModal').classList.add('open');
+}
+
+function doAuth() {
+  const ph = document.getElementById('authPhone').value.trim();
+  if (ph.length < 9) return alert("ስልክ ቁጥርዎን ያስገቡ!");
+  alert(`እንኳን ደህና መጡ (${ph})! በቴሌብር 0907075069 ገቢ በማድረግ መወራረድ ይችላሉ።`);
+  closeModals();
+}
+
+function openGameModal(name) {
+  closeModals();
+  document.getElementById('gTitle').innerText = name;
+  document.getElementById('gBody').innerHTML = name === 'SUPPORT'
+    ? `የደንበኞች አገልግሎት እና የቴሌብር ክፍያ እርዳታ፦<br><b style="color:#00ff66;">Telebirr: 0907075069</b><br>24/7 ድጋፍ እንሰጣለን።`
+    : `<p style="margin-bottom:10px;">እንኳን ወደ <b>${name}</b> በደህና መጡ! ለመጫወት መጀመሪያ በቴሌብር (0907075069) ገቢ ያድርጉ።</p>
+       <button class="go-btn" onclick="openWallet('deposit')">DEPOSIT VIA TELEBIRR</button>`;
+  document.getElementById('gameModal').classList.add('open');
+}
+
+function openSlip() {
+  closeModals();
+  const box = document.getElementById('slipList');
+  box.innerHTML = slip.length ? '' : '<p style="color:#a39eb0;font-size:12px;">ምንም ጨዋታ አልመረጡም።</p>';
+  let tot = 1;
+  slip.forEach((s, i) => {
+    tot *= s.odd;
+    box.innerHTML += `
+      <div style="background:#171520;padding:8px;border-radius:5px;margin-bottom:6px;display:flex;justify-content:space-between;border-left:3px solid #00ff66;">
+        <div><div style="font-size:12px;font-weight:bold;">${s.name}</div>
+        <div style="font-size:11px;color:#00ff66;">${s.mkt}: ${s.pick} @ ${s.odd}</div></div>
+        <button class="x-btn" onclick="slip.splice(${i},1);openSlip();">✕</button>
+      </div>`;
+  });
+  document.getElementById('slipBadge').innerText = slip.length;
+  document.getElementById('totOdds').innerText = slip.length ? tot.toFixed(2) : '0.00';
+  calcWin();
+  document.getElementById('slipModal').classList.add('open');
+}
+
+function calcWin() {
+  const st = parseFloat(document.getElementById('stakeInp').value) || 0;
+  const od = parseFloat(document.getElementById('totOdds').innerText) || 0;
+  document.getElementById('posWin').innerText = (st * od).toFixed(2);
+}
+
+function placeBet() {
+  const st = parseFloat(document.getElementById('stakeInp').value) || 0;
+  if (!slip.length) return alert("ጨዋታ ይምረጡ!");
+  if (st < 5 || st > bal) return alert("በቂ ሂሳብ የለዎትም! በቴሌብር (0907075069) ገቢ ያድርጉ።");
+  bal -= st;
+  syncBal();
+  slip = [];
+  document.getElementById('slipBadge').innerText = '0';
+  closeModals();
+  renderList();
+  alert("ውርርድዎ በተሳካ ሁኔታ ተቆርጧል!");
+}
+
+function closeModals() {
+  document.querySelectorAll('.modal').forEach(m => m.classList.remove('open'));
+}
+
+syncBal();
+renderList();
+</script>
+</body>
+</html>
+
