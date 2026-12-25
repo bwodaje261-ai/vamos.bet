@@ -100,3 +100,238 @@ body { background: radial-gradient(circle at top, #28233a 0%, #12101a 100%); col
 </style>
 </head>
 
+  <body>
+
+<div class="overlay" id="overlay" onclick="toggleDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="d-head">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="x-btn" onclick="toggleDrawer()">✕</button>
+      <div class="logo">VAMO<span>BET</span></div>
+    </div>
+    <span id="userPhoneTag" style="font-size:11px;color:#00ff66;font-weight:bold;">Guest</span>
+  </div>
+  <div class="d-promo" onclick="openWallet('deposit');toggleDrawer()">
+    <span>🔥</span> TELEBIRR DEPOSIT (0907075069)
+  </div>
+  <div class="d-item" onclick="showHome('all');toggleDrawer()">
+    <div><span class="ico">⚽</span>ALL WORLD SPORTS</div><span>⌄</span>
+  </div>
+  <div class="d-item" onclick="showHome('live');toggleDrawer()">
+    <div><span class="ico">📡</span>LIVE MATCHES</div>
+  </div>
+  <div class="d-item" onclick="openAviator();toggleDrawer()">
+    <div><span class="ico">✈️</span>AVIATOR CRASH GAME</div>
+  </div>
+  <div class="d-item" onclick="openHistory();toggleDrawer()">
+    <div><span class="ico">🎫</span>MY BETS / COUPON CHECK</div>
+  </div>
+  <div class="d-item" onclick="openWallet('withdraw');toggleDrawer()">
+    <div><span class="ico">💸</span>TELEBIRR WITHDRAW</div>
+  </div>
+  <div class="d-item" onclick="openSupport();toggleDrawer()">
+    <div><span class="ico">🎧</span>24/7 CUSTOMER SUPPORT</div>
+  </div>
+</div>
+
+<header class="header">
+  <div class="h-left">
+    <button class="icon-btn" onclick="toggleDrawer()">☰</button>
+    <div class="logo" onclick="showHome('all')">VAMO<span>BET</span></div>
+    <button class="icon-btn" onclick="toggleSearch()">🔍</button>
+  </div>
+  <div class="h-right" id="authHeaderBtns">
+    <button class="btn-login" onclick="openWallet('deposit')">
+      <span id="balTop">0.00</span> ETB
+    </button>
+    <button class="btn-login" id="loginBtnTop" onclick="openAuth('login')">LOGIN</button>
+    <button class="btn-reg" id="regBtnTop" onclick="openAuth('reg')">REGISTER</button>
+  </div>
+</header>
+
+<div class="search-bar" id="searchBar">
+  <input type="text" id="searchInp" onkeyup="renderList()" placeholder="Search team or league (e.g. Arsenal, Real Madrid)...">
+</div>
+
+<div class="top-cats">
+  <div class="cat-item active" onclick="showHome('all', this)">
+    <span class="cat-icon">🏠</span>HOME
+  </div>
+  <div class="cat-item" onclick="showHome('all', this)">
+    <span class="cat-icon">⚽</span>SPORT
+  </div>
+  <div class="cat-item" onclick="showHome('live', this)">
+    <span class="cat-icon">📡</span>LIVE
+  </div>
+  <div class="cat-item" onclick="openAviator()">
+    <span class="cat-icon">✈️</span>AVIATOR
+  </div>
+  <div class="cat-item" onclick="openHistory()">
+    <span class="cat-icon">🎫</span>MY BETS
+  </div>
+</div>
+
+<div class="sub-tabs">
+  <div class="sub-tab active" onclick="showHome('all', this)">All World (<span id="cntAll">0</span>)</div>
+  <div class="sub-tab" onclick="showHome('live', this)">Live</div>
+  <div class="sub-tab" onclick="showHome('prematch', this)">Prematch</div>
+  <div class="sub-tab" onclick="showHome('hot', this)">Hot &amp; Top</div>
+  <div class="sub-tab" onclick="showHome('boosted', this)">Boosted Odds <span class="new-tag">NEW</span></div>
+</div>
+
+<div id="homeView">
+  <div class="see-all" onclick="fetchWorldMatches(true)">🔄 REFRESH LIVE WORLD MATCHES &amp; ODDS</div>
+  <div class="banner">
+    <h2>10,000+ WORLD GAMES</h2>
+    <p>INSTANT TELEBIRR DEPOSIT &amp; CASHOUT (0907075069)</p>
+    <button class="btn-reg" onclick="openWallet('deposit')">DEPOSIT NOW (+100% BONUS)</button>
+  </div>
+  <div class="sec-title">WORLD FOOTBALL &amp; LIVE EVENTS</div>
+  <div id="matchesBox"></div>
+</div>
+
+<div class="detail-view" id="detailView">
+  <div class="detail-head">
+    <button class="back-circle" onclick="closeDetail()">&lt;</button>
+    <span id="detLeague">League</span>
+  </div>
+  <div class="pitch-box">
+    <h3 id="detTeams">Team A <span>vs</span> Team B</h3>
+    <p id="detTime">Time</p>
+  </div>
+  <div class="market-tabs" id="marketPills">
+    <button class="m-pill active" onclick="renderDetailMarkets('Main',this)">Main</button>
+    <button class="m-pill" onclick="renderDetailMarkets('Goals',this)">Goals</button>
+    <button class="m-pill" onclick="renderDetailMarkets('Handicap',this)">Handicap</button>
+    <button class="m-pill" onclick="renderDetailMarkets('Double Bets',this)">Double Bets</button>
+    <button class="m-pill" onclick="renderDetailMarkets('Special',this)">Special</button>
+    <button class="m-pill" onclick="renderDetailMarkets('Minutes',this)">Minutes</button>
+    <button class="m-pill" onclick="renderDetailMarkets('1st Half',this)">1st Half</button>
+    <button class="m-pill" onclick="renderDetailMarkets('2nd Half',this)">2nd Half</button>
+    <button class="m-pill" onclick="renderDetailMarkets('Statistic',this)">Statistic</button>
+    <button class="m-pill" onclick="renderDetailMarkets('Penalty',this)">Penalty</button>
+    <button class="m-pill" onclick="renderDetailMarkets('Corners',this)">Corners</button>
+    <button class="m-pill" onclick="renderDetailMarkets('Yellow Cards',this)">Yellow Cards</button>
+    <button class="m-pill" onclick="renderDetailMarkets('Fouls',this)">Fouls</button>
+    <button class="m-pill" onclick="renderDetailMarkets('Shots',this)">Shots</button>
+    <button class="m-pill" onclick="renderDetailMarkets('Players',this)">Players</button>
+  </div>
+  <div id="detailMarketsBox"></div>
+</div>
+
+<nav class="bottom-nav">
+  <div class="b-btn active" onclick="showHome('all')">
+    <span class="b-ico">⚽</span>SPORT
+  </div>
+  <div class="b-btn" onclick="showHome('live')">
+    <span class="b-ico">📡</span>LIVE
+  </div>
+  <div class="b-btn" onclick="openAviator()">
+    <span class="b-ico">✈️</span>AVIATOR
+  </div>
+  <div class="b-btn" onclick="openSlip()">
+    <span class="b-ico">🎫</span>SLIP
+    <span class="badge" id="slipBadge">0</span>
+  </div>
+  <div class="b-btn" onclick="openSupport()">
+    <span class="b-ico">🎧</span>Support
+  </div>
+</nav>
+
+<div class="modal" id="walletModal">
+  <div class="m-box">
+    <div class="m-head">
+      <h3>TELEBIRR WALLET (0907075069)</h3>
+      <button class="x-btn" onclick="closeModals()">✕</button>
+    </div>
+    <div class="tb-tabs">
+      <button class="tb-tab active" id="tDep" onclick="switchTb('deposit')">DEPOSIT (ገቢ)</button>
+      <button class="tb-tab" id="tWit" onclick="switchTb('withdraw')">WITHDRAW (ወጪ)</button>
+    </div>
+    <div id="depBox">
+      <div class="tb-info">
+        1. በቴሌብር ወደ <b style="color:#00ff66;font-size:15px;">0907075069</b> ብር ይላኩ።<br>
+        2. የላኩትን የብር መጠን እና የደረሰኝ ቁጥር (Transaction ID) ከታች ያስገቡ፦
+      </div>
+      <input type="number" id="depAmt" class="inp" placeholder="የብር መጠን (ቢያንስ 10 ETB)">
+      <input type="text" id="depTx" class="inp" placeholder="Telebirr Transaction ID (ለምሳሌ BGH892...)">
+      <button class="go-btn" onclick="doDeposit()">ገቢ አረጋግጥ (CONFIRM DEPOSIT)</button>
+    </div>
+    <div id="witBox" style="display:none;">
+      <div class="tb-info">
+        ቀሪ ሂሳብ፦ <b id="mBal" style="color:#00ff66;">0.00</b> ETB | ክፍያ በ <b style="color:#00ff66;">0907075069</b> በ5 ደቂቃ ውስጥ ይላካል።
+      </div>
+      <input type="tel" id="witPhone" class="inp" placeholder="የእርስዎ ቴሌብር ስልክ ቁጥር (09...)">
+      <input type="number" id="witAmt" class="inp" placeholder="ወጪ የሚሆን ብር (ቢያንስ 50 ETB)">
+      <button class="go-btn" onclick="doWithdraw()">ወጪ ይሁንልኝ (WITHDRAW)</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="authModal">
+  <div class="m-box">
+    <div class="m-head">
+      <h3 id="authTitle">LOGIN TO VAMOBET</h3>
+      <button class="x-btn" onclick="closeModals()">✕</button>
+    </div>
+    <input type="tel" id="authPhone" class="inp" placeholder="Phone Number (09...)">
+    <input type="password" id="authPass" class="inp" placeholder="Password (ቢያንስ 4 ቁጥር)">
+    <button class="go-btn" onclick="doAuth()">SUBMIT</button>
+  </div>
+</div>
+
+<div class="modal" id="slipModal">
+  <div class="m-box">
+    <div class="m-head">
+      <h3>BET SLIP (የውርርድ ትኬት)</h3>
+      <button class="x-btn" onclick="closeModals()">✕</button>
+    </div>
+    <div id="slipList"></div>
+    <div style="font-size:12px;margin:8px 0;">Total Odds: <b id="totOdds" style="color:#00ff66;">1.00</b></div>
+    <input type="number" id="stakeInp" class="inp" value="20" oninput="calcWin()" placeholder="Stake (ETB)">
+    <div style="font-size:13px;margin-bottom:10px;">Possible Win: <b id="posWin" style="color:#00ff66;">0.00</b> ETB</div>
+    <button class="go-btn" onclick="placeBet()">PLACE BET (ውርርድ ቁረጥ)</button>
+  </div>
+</div>
+
+<div class="modal" id="historyModal">
+  <div class="m-box">
+    <div class="m-head">
+      <h3>MY BETS / COUPON CHECK</h3>
+      <button class="x-btn" onclick="closeModals()">✕</button>
+    </div>
+    <div id="historyList"></div>
+  </div>
+</div>
+
+<div class="modal" id="aviatorModal">
+  <div class="m-box">
+    <div class="m-head">
+      <h3>✈️ VAMOBET AVIATOR</h3>
+      <button class="x-btn" onclick="closeModals();stopAv();">✕</button>
+    </div>
+    <div class="av-screen">
+      <div style="font-size:28px;" id="avPlane">✈️</div>
+      <div class="av-mult" id="avMult">1.00x</div>
+      <div style="font-size:11px;color:#a39eb0;margin-top:4px;" id="avMsg">ብር አስይዘው ይጫወቱ!</div>
+    </div>
+    <input type="number" id="avStake" class="inp" value="10" placeholder="Bet Amount (ETB)">
+    <button class="go-btn" id="avBtn" onclick="toggleAv()">BET (ውርርድ ጀምር)</button>
+  </div>
+</div>
+
+<div class="modal" id="supportModal">
+  <div class="m-box">
+    <div class="m-head">
+      <h3>24/7 CUSTOMER SUPPORT</h3>
+      <button class="x-btn" onclick="closeModals()">✕</button>
+    </div>
+    <div class="tb-info">
+      ለማንኛውም የቴሌብር ገቢ/ወጪ እና የትኬት ጥያቄ በቀጥታ ያግኙን፦<br><br>
+      📞 <b>Telebirr &amp; Call:</b> <span style="color:#00ff66;">0907075069</span><br>
+      ⏰ <b>የስራ ሰዓት:</b> 24 ሰዓት (ሙሉ ሳምንት)
+    </div>
+    <button class="go-btn" onclick="openWallet('deposit')">DEPOSIT VIA TELEBIRR</button>
+  </div>
+</div>
+
