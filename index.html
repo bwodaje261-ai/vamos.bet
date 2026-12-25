@@ -588,3 +588,183 @@ function pickOdd(id, mkt, pick, odd, name) {
   if (curMatch) renderDetailMarkets(document.querySelector('.m-pill.active').innerText);
   else renderList();
 }
+  function toggleDrawer() {
+  const d = document.getElementById('drawer');
+  d.classList.toggle('open');
+  document.getElementById('overlay').style.display = d.classList.contains('open') ? 'block' : 'none';
+}
+
+function toggleSearch() {
+  const sb = document.getElementById('searchBar');
+  sb.style.display = sb.style.display === 'block' ? 'none' : 'block';
+}
+
+function showHome(filter, el) {
+  closeDetail();
+  if (el) {
+    document.querySelectorAll('.sub-tab,.cat-item').forEach(x => x.classList.remove('active'));
+    el.classList.add('active');
+  }
+  renderList(filter);
+}
+
+function openWallet(tab) {
+  closeModals();
+  document.getElementById('walletModal').classList.add('open');
+  switchTb(tab);
+}
+
+function switchTb(tab) {
+  document.getElementById('tDep').classList.toggle('active', tab === 'deposit');
+  document.getElementById('tWit').classList.toggle('active', tab === 'withdraw');
+  document.getElementById('depBox').style.display = tab === 'deposit' ? 'block' : 'none';
+  document.getElementById('witBox').style.display = tab === 'withdraw' ? 'block' : 'none';
+}
+
+function doDeposit() {
+  const amt = parseFloat(document.getElementById('depAmt').value);
+  const tx = document.getElementById('depTx').value.trim();
+  if (!amt || amt < 10 || tx.length < 4) return alert("ትክክለኛ የብር መጠን (ቢያንስ 10 ETB) እና Telebirr Transaction ID ያስገቡ!");
+  bal += amt;
+  syncBal();
+  alert("ተሳክቷል! ወደ 0907075069 የተላከው " + amt + " ETB (ID: " + tx + ") ገቢ ሆኗል።");
+  closeModals();
+}
+
+function doWithdraw() {
+  const ph = document.getElementById('witPhone').value.trim();
+  const amt = parseFloat(document.getElementById('witAmt').value);
+  if (!ph.startsWith('09') || ph.length < 10 || !amt || amt < 50 || amt > bal) {
+    return alert("ትክክለኛ 09... ስልክ ቁጥር እና በቂ ቀሪ ሂሳብ (ቢያንስ 50 ETB) ያረጋግጡ!");
+  }
+  bal -= amt;
+  syncBal();
+  alert("የወጪ ጥያቄ ተልኳል! " + amt + " ETB ከ 0907075069 ወደ " + ph + " በቴሌብር ይላካል።");
+  closeModals();
+}
+
+function openAuth(type) {
+  closeModals();
+  document.getElementById('authTitle').innerText = type === 'login' ? 'LOGIN TO VAMOBET' : 'REGISTER NEW ACCOUNT';
+  document.getElementById('authModal').classList.add('open');
+}
+
+function doAuth() {
+  const ph = document.getElementById('authPhone').value.trim();
+  const pw = document.getElementById('authPass').value.trim();
+  if (!ph.startsWith('09') || ph.length < 10 || pw.length < 4) return alert("ትክክለኛ 09... ስልክ ቁጥር እና የይለፍ ቃል ያስገቡ!");
+  userPhone = ph;
+  syncBal();
+  alert("እንኳን ደህና መጡ (" + ph + ")! በቴሌብር 0907075069 ገቢ በማድረግ መወራረድ ይችላሉ።");
+  closeModals();
+}
+
+function openSlip() {
+  closeModals();
+  const box = document.getElementById('slipList');
+  box.innerHTML = slip.length ? '' : '<p style="color:#a39eb0;font-size:12px;">ምንም ጨዋታ አልመረጡም።</p>';
+  let tot = 1;
+  slip.forEach((s, i) => {
+    tot *= s.odd;
+    box.innerHTML +=
+      '<div style="background:#171520;padding:8px;border-radius:5px;margin-bottom:6px;display:flex;justify-content:space-between;border-left:3px solid #00ff66;">' +
+      '<div><div style="font-size:12px;font-weight:bold;">' + s.name + '</div>' +
+      '<div style="font-size:11px;color:#00ff66;">' + s.mkt + ': ' + s.pick + ' @ ' + s.odd + '</div></div>' +
+      '<button class="x-btn" onclick="slip.splice(' + i + ',1);openSlip();">✕</button></div>';
+  });
+  document.getElementById('slipBadge').innerText = slip.length;
+  document.getElementById('totOdds').innerText = slip.length ? tot.toFixed(2) : '0.00';
+  calcWin();
+  document.getElementById('slipModal').classList.add('open');
+}
+
+function calcWin() {
+  const st = parseFloat(document.getElementById('stakeInp').value) || 0;
+  const od = parseFloat(document.getElementById('totOdds').innerText) || 0;
+  document.getElementById('posWin').innerText = (st * od).toFixed(2);
+}
+
+function placeBet() {
+  const st = parseFloat(document.getElementById('stakeInp').value) || 0;
+  const od = parseFloat(document.getElementById('totOdds').innerText) || 0;
+  if (!slip.length) return alert("ጨዋታ ይምረጡ!");
+  if (st < 5 || st > bal) return alert("በቂ ሂሳብ የለዎትም! በቴሌብር (0907075069) ገቢ ያድርጉ።");
+  bal -= st;
+  const code = 'VB-' + Math.floor(100000 + Math.random() * 900000);
+  historyBets.unshift({ code: code, stake: st, win: (st * od).toFixed(2), count: slip.length, time: new Date().toLocaleTimeString() });
+  syncBal();
+  slip = [];
+  document.getElementById('slipBadge').innerText = '0';
+  closeModals();
+  renderList();
+  alert("ውርርድዎ ተቆርጧል! Coupon ID: " + code);
+}
+
+function openHistory() {
+  closeModals();
+  const box = document.getElementById('historyList');
+  box.innerHTML = historyBets.length ? historyBets.map(h =>
+    '<div style="background:#171520;padding:10px;border-radius:6px;margin-bottom:8px;border-left:3px solid #00ff66;font-size:12px;">' +
+    '<b>Coupon: ' + h.code + '</b> (' + h.time + ')<br>' +
+    'Matches: ' + h.count + ' | Stake: ' + h.stake + ' ETB | Possible Win: <b style="color:#00ff66;">' + h.win + ' ETB</b></div>'
+  ).join('') : '<p style="color:#a39eb0;font-size:12px;">እስካሁን የተቆረጠ ትኬት የለም።</p>';
+  document.getElementById('historyModal').classList.add('open');
+}
+
+function openSupport() {
+  closeModals();
+  document.getElementById('supportModal').classList.add('open');
+}
+
+let avTimer = null, avRunning = false, avVal = 1.00, avBetAmt = 0, avCrash = 2.00;
+function openAviator() {
+  closeModals();
+  document.getElementById('aviatorModal').classList.add('open');
+}
+function stopAv() {
+  clearInterval(avTimer);
+  avRunning = false;
+  document.getElementById('avBtn').innerText = 'BET (ውርርድ ጀምር)';
+}
+function toggleAv() {
+  if (!avRunning) {
+    const st = parseFloat(document.getElementById('avStake').value);
+    if (!st || st < 5 || st > bal) return alert("በቂ ሂሳብ የለዎትም! በቴሌብር (0907075069) ገቢ ያድርጉ።");
+    bal -= st;
+    avBetAmt = st;
+    syncBal();
+    avVal = 1.00;
+    avCrash = +(1.15 + Math.random() * 4.5).toFixed(2);
+    avRunning = true;
+    document.getElementById('avMsg').innerText = 'አውሮፕላኑ እየበረረ ነው... ሳይፈነዳ Cash Out ይጫኑ!';
+    document.getElementById('avBtn').innerText = 'CASH OUT (' + st.toFixed(2) + ' ETB)';
+    avTimer = setInterval(function() {
+      avVal = +(avVal + 0.04).toFixed(2);
+      document.getElementById('avMult').innerText = avVal.toFixed(2) + 'x';
+      document.getElementById('avBtn').innerText = 'CASH OUT (' + (avBetAmt * avVal).toFixed(2) + ' ETB)';
+      if (avVal >= avCrash) {
+        stopAv();
+        document.getElementById('avMsg').innerText = '💥 FLEW AWAY @ ' + avVal.toFixed(2) + 'x! እንደገና ይሞክሩ።';
+      }
+    }, 120);
+  } else {
+    const won = +(avBetAmt * avVal).toFixed(2);
+    bal += won;
+    syncBal();
+    stopAv();
+    document.getElementById('avMsg').innerText = '🎉 እንኳን ደስ ያለዎት! ' + won + ' ETB አሸንፈዋል!';
+  }
+}
+
+function closeModals() {
+  document.querySelectorAll('.modal').forEach(m => m.classList.remove('open'));
+}
+
+syncBal();
+renderList();
+fetchWorldMatches(false);
+setInterval(function() { fetchWorldMatches(false); }, 60000);
+</script>
+</body>
+</html>
+
