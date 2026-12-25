@@ -499,3 +499,92 @@ async function fetchWorldMatches(manual) {
   if (!curMatch) renderList();
   if (manual) alert("በዓለም ላይ ያሉ " + matches.length + " ጨዋታዎች እና ኦዶች ታድሰዋል!");
 }
+function openDetail(id) {
+  curMatch = matches.find(m => m.id === id);
+  if (!curMatch) return;
+  document.getElementById('homeView').style.display = 'none';
+  document.getElementById('detailView').style.display = 'block';
+  document.getElementById('detLeague').innerText = curMatch.league;
+  document.getElementById('detTeams').innerHTML = curMatch.home + ' <span>vs</span> ' + curMatch.away;
+  document.getElementById('detTime').innerText = curMatch.time;
+  renderDetailMarkets('Main', document.querySelector('#marketPills .m-pill'));
+}
+
+function closeDetail() {
+  curMatch = null;
+  document.getElementById('detailView').style.display = 'none';
+  document.getElementById('homeView').style.display = 'block';
+}
+
+function renderDetailMarkets(tab, btn) {
+  if (btn) {
+    document.querySelectorAll('.m-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const m = curMatch;
+  if (!m) return;
+  const tName = m.home + ' vs ' + m.away;
+  const box = document.getElementById('detailMarketsBox');
+
+  const mkRow = (title, mkt, labels, odds) => `
+    <div class="m-accordion">
+      <div class="acc-head"><span>${title}</span><span>⌄</span></div>
+      <div class="odds-3">
+        ${labels.map((lbl, i) => `
+          <div class="odd-btn ${isSel(m.id, mkt, lbl)}" onclick="pickOdd(${m.id},'${mkt}','${lbl}',${odds[i]},'${tName}')">
+            <span class="odd-lbl">${lbl}</span><span class="odd-val">${odds[i].toFixed(2)}</span>
+          </div>`).join('')}
+      </div>
+    </div>`;
+
+  if (tab === 'Main') {
+    box.innerHTML =
+      mkRow('Match Result', '1X2', ['1', 'X', '2'], [m.o1, m.ox, m.o2]) +
+      mkRow('1UP <span class="new-tag">NEW</span>', '1UP', ['1', 'X', '2'], m.up1) +
+      mkRow('2UP <span class="new-tag">NEW</span>', '2UP', ['1', 'X', '2'], m.up2);
+  } else if (tab === 'Goals') {
+    box.innerHTML =
+      mkRow('Total Goals 1.5', 'Goals 1.5', ['Over 1.5', 'Exact 1', 'Under 1.5'], [1.28, 4.50, 3.45]) +
+      mkRow('Total Goals 2.5', 'Goals 2.5', ['Over 2.5', 'Exact 2', 'Under 2.5'], [1.85, 3.60, 1.95]) +
+      mkRow('Both Teams To Score', 'GG/NG', ['Yes (GG)', '1st Half GG', 'No (NG)'], [1.72, 4.10, 2.05]);
+  } else if (tab === 'Handicap') {
+    box.innerHTML =
+      mkRow('European Handicap (0:1)', 'EH 0:1', ['1 (-1)', 'X (-1)', '2 (+1)'], [3.80, 3.90, 1.70]) +
+      mkRow('European Handicap (1:0)', 'EH 1:0', ['1 (+1)', 'X (+1)', '2 (-1)'], [1.35, 4.60, 6.20]);
+  } else if (tab === 'Double Bets') {
+    box.innerHTML =
+      mkRow('Double Chance', 'DC', ['1X', '12', 'X2'], [m.o1x, m.o12, m.ox2]) +
+      mkRow('Result & Both Teams Score', '1X2 & GG', ['1 & GG', 'X & GG', '2 & GG'], [3.95, 4.40, 5.20]);
+  } else if (tab === '1st Half' || tab === '2nd Half') {
+    box.innerHTML =
+      mkRow(tab + ' Result', tab + ' 1X2', ['1', 'X', '2'], [2.75, 2.15, 3.65]) +
+      mkRow(tab + ' Goals 1.5', tab + ' O/U', ['Over 1.5', '1 Goal', 'Under 1.5'], [2.60, 2.45, 1.48]);
+  } else if (tab === 'Corners') {
+    box.innerHTML =
+      mkRow('Total Corners 8.5', 'Corners 8.5', ['Over 8.5', 'Exact 8', 'Under 8.5'], [1.55, 6.50, 2.35]) +
+      mkRow('Total Corners 10.5', 'Corners 10.5', ['Over 10.5', 'Exact 10', 'Under 10.5'], [2.25, 6.80, 1.62]);
+  } else if (tab === 'Yellow Cards') {
+    box.innerHTML =
+      mkRow('Total Yellow Cards 3.5', 'Cards 3.5', ['Over 3.5', 'Exact 3', 'Under 3.5'], [1.78, 4.20, 1.98]) +
+      mkRow('Red Card in Match', 'Red Card', ['Yes', '1st Half', 'No'], [4.30, 9.50, 1.18]);
+  } else if (tab === 'Players') {
+    box.innerHTML = m.players.map((pl, idx) =>
+      mkRow('Player: ' + pl, 'Player_' + idx, ['Anytime Goal', '1st Goal', '2+ Goals'],
+        [+(2.30 + idx * 0.45).toFixed(2), +(5.50 + idx * 0.80).toFixed(2), +(8.50 + idx * 1.20).toFixed(2)])
+    ).join('');
+  } else {
+    box.innerHTML =
+      mkRow(tab + ' - Match Market', tab, ['Home Over', 'Draw/Tie', 'Away Over'], [1.90, 3.30, 2.05]) +
+      mkRow(tab + ' - Special', tab + ' Sp', ['Yes', '1st Half', 'No'], [2.10, 3.80, 1.72]);
+  }
+}
+
+function pickOdd(id, mkt, pick, odd, name) {
+  const idx = slip.findIndex(s => s.id === id && s.mkt === mkt);
+  if (idx > -1 && slip[idx].pick === pick) slip.splice(idx, 1);
+  else if (idx > -1) slip[idx] = { id, mkt, pick, odd, name };
+  else slip.push({ id, mkt, pick, odd, name });
+  document.getElementById('slipBadge').innerText = slip.length;
+  if (curMatch) renderDetailMarkets(document.querySelector('.m-pill.active').innerText);
+  else renderList();
+}
