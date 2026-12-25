@@ -335,3 +335,167 @@ body { background: radial-gradient(circle at top, #28233a 0%, #12101a 100%); col
   </div>
 </div>
 
+<script>
+let bal = parseFloat(localStorage.getItem('vb_bal')) || 0.00;
+let userPhone = localStorage.getItem('vb_user') || '';
+let historyBets = JSON.parse(localStorage.getItem('vb_hist') || '[]');
+let slip = [];
+let curMatch = null;
+let currentFilter = 'all';
+
+let matches = [
+  { id: 1, league: "England | Premier League", time: "Today 15:30", home: "Aston Villa", away: "Leeds United", status: "prematch", hot: true, boosted: true, o1: 1.72, ox: 3.85, o2: 4.60, o1x: 1.18, o12: 1.25, ox2: 2.05, up1: [1.55, 3.85, 4.10], up2: [1.65, 3.85, 4.40], players: ["Ollie Watkins", "Morgan Rogers", "Joel Piroe"] },
+  { id: 2, league: "England | Premier League", time: "LIVE 64'", home: "Arsenal", away: "Chelsea", status: "live", hot: true, boosted: true, o1: 1.95, ox: 3.50, o2: 3.80, o1x: 1.25, o12: 1.29, ox2: 1.82, up1: [1.75, 3.50, 3.40], up2: [1.85, 3.50, 3.60], players: ["Bukayo Saka", "Kai Havertz", "Cole Palmer"] },
+  { id: 3, league: "England | Premier League", time: "Today 18:00", home: "Liverpool", away: "Manchester City", status: "prematch", hot: true, boosted: false, o1: 2.35, ox: 3.60, o2: 2.85, o1x: 1.40, o12: 1.27, ox2: 1.58, up1: [2.10, 3.60, 2.55], up2: [2.22, 3.60, 2.70], players: ["Mohamed Salah", "Luis Diaz", "Erling Haaland"] },
+  { id: 4, league: "Spain | La Liga", time: "LIVE 41'", home: "Real Madrid", away: "FC Barcelona", status: "live", hot: true, boosted: true, o1: 2.15, ox: 3.45, o2: 3.15, o1x: 1.32, o12: 1.28, ox2: 1.65, up1: [1.90, 3.45, 2.85], up2: [2.05, 3.45, 3.00], players: ["Vinicius Jr", "Kylian Mbappe", "Lamine Yamal"] },
+  { id: 5, league: "Spain | La Liga", time: "Today 21:00", home: "Atletico Madrid", away: "Real Sociedad", status: "prematch", hot: false, boosted: false, o1: 1.80, ox: 3.40, o2: 4.70, o1x: 1.19, o12: 1.31, ox2: 1.98, up1: [1.62, 3.40, 4.20], up2: [1.71, 3.40, 4.45], players: ["Antoine Griezmann", "Julian Alvarez", "Takefusa Kubo"] },
+  { id: 6, league: "Italy | Serie A", time: "Today 20:45", home: "Inter Milan", away: "AC Milan", status: "prematch", hot: true, boosted: true, o1: 1.92, ox: 3.55, o2: 3.85, o1x: 1.24, o12: 1.26, ox2: 1.85, up1: [1.72, 3.55, 3.45], up2: [1.82, 3.55, 3.65], players: ["Lautaro Martinez", "Marcus Thuram", "Rafael Leao"] },
+  { id: 7, league: "Italy | Serie A", time: "LIVE 72'", home: "Juventus", away: "Napoli", status: "live", hot: true, boosted: false, o1: 2.25, ox: 3.15, o2: 3.30, o1x: 1.31, o12: 1.34, ox2: 1.62, up1: [2.00, 3.15, 2.95], up2: [2.12, 3.15, 3.15], players: ["Dusan Vlahovic", "Kenan Yildiz", "Romelu Lukaku"] },
+  { id: 8, league: "Germany | Bundesliga", time: "LIVE 38'", home: "Bayern Munich", away: "Borussia Dortmund", status: "live", hot: true, boosted: true, o1: 1.58, ox: 4.30, o2: 5.10, o1x: 1.14, o12: 1.19, ox2: 2.30, up1: [1.42, 4.30, 4.60], up2: [1.50, 4.30, 4.85], players: ["Harry Kane", "Jamal Musiala", "Serhou Guirassy"] },
+  { id: 9, league: "France | Ligue 1", time: "Today 19:00", home: "PSG", away: "Olympique Marseille", status: "prematch", hot: true, boosted: false, o1: 1.62, ox: 4.10, o2: 4.90, o1x: 1.15, o12: 1.21, ox2: 2.20, up1: [1.45, 4.10, 4.45], up2: [1.54, 4.10, 4.70], players: ["Ousmane Dembele", "Bradley Barcola", "Mason Greenwood"] },
+  { id: 10, league: "Ethiopia | Premier League", time: "LIVE 51'", home: "Saint George", away: "Ethiopian Coffee", status: "live", hot: true, boosted: true, o1: 2.10, ox: 3.05, o2: 3.45, o1x: 1.26, o12: 1.33, ox2: 1.68, up1: [1.88, 3.05, 3.10], up2: [1.98, 3.05, 3.28], players: ["Abel Yalew", "Amanuel Gebremichael", "Abubeker Nassir"] }
+];
+
+function saveState() {
+  localStorage.setItem('vb_bal', bal.toFixed(2));
+  localStorage.setItem('vb_user', userPhone);
+  localStorage.setItem('vb_hist', JSON.stringify(historyBets));
+}
+
+function syncBal() {
+  saveState();
+  document.getElementById('balTop').innerText = bal.toFixed(2);
+  const mb = document.getElementById('mBal');
+  if (mb) mb.innerText = bal.toFixed(2);
+  const ca = document.getElementById('cntAll');
+  if (ca) ca.innerText = matches.length;
+  if (userPhone) {
+    document.getElementById('userPhoneTag').innerText = userPhone;
+    document.getElementById('loginBtnTop').innerText = 'DEPOSIT';
+    document.getElementById('loginBtnTop').onclick = function() { openWallet('deposit'); };
+    document.getElementById('regBtnTop').innerText = 'WITHDRAW';
+    document.getElementById('regBtnTop').onclick = function() { openWallet('withdraw'); };
+  }
+}
+
+function isSel(id, mkt, pick) {
+  return slip.some(s => s.id === id && s.mkt === mkt && s.pick === pick) ? 'selected' : '';
+}
+
+function renderList(filter) {
+  if (filter !== undefined) currentFilter = filter;
+  const searchQ = (document.getElementById('searchInp').value || '').toLowerCase();
+  const box = document.getElementById('matchesBox');
+  let list = matches;
+
+  if (currentFilter === 'live') list = matches.filter(m => m.status === 'live');
+  else if (currentFilter === 'prematch') list = matches.filter(m => m.status === 'prematch');
+  else if (currentFilter === 'hot') list = matches.filter(m => m.hot);
+  else if (currentFilter === 'boosted') list = matches.filter(m => m.boosted);
+
+  if (searchQ) {
+    list = list.filter(m =>
+      m.home.toLowerCase().includes(searchQ) ||
+      m.away.toLowerCase().includes(searchQ) ||
+      m.league.toLowerCase().includes(searchQ)
+    );
+  }
+
+  if (!list.length) {
+    box.innerHTML = '<div style="text-align:center;padding:25px;color:#a39eb0;">ምንም ጨዋታ አልተገኘም።</div>';
+    return;
+  }
+
+  box.innerHTML = list.map(m => {
+    const tName = m.home + ' vs ' + m.away;
+    return `
+      <div class="match-card">
+        <div class="match-meta">
+          <span>${m.league} • <b style="color:${m.status==='live'?'#00ff66':'#f5b82e'}">${m.time}</b></span>
+          <span class="match-more" onclick="openDetail(${m.id})">+165 ⌄</span>
+        </div>
+        <div class="match-teams" onclick="openDetail(${m.id})">
+          ${m.home} <span>vs</span> ${m.away}
+        </div>
+        <div class="odds-scroll">
+          <div class="market-grp">
+            <div class="m-lbl">1X2 (Match Result)</div>
+            <div class="odds-3">
+              <div class="odd-btn ${isSel(m.id,'1X2','1')}" onclick="pickOdd(${m.id},'1X2','1',${m.o1},'${tName}')">
+                <span class="odd-lbl">1</span><span class="odd-val">${m.o1.toFixed(2)}</span>
+              </div>
+              <div class="odd-btn ${isSel(m.id,'1X2','X')}" onclick="pickOdd(${m.id},'1X2','X',${m.ox},'${tName}')">
+                <span class="odd-lbl">X</span><span class="odd-val">${m.ox.toFixed(2)}</span>
+              </div>
+              <div class="odd-btn ${isSel(m.id,'1X2','2')}" onclick="pickOdd(${m.id},'1X2','2',${m.o2},'${tName}')">
+                <span class="odd-lbl">2</span><span class="odd-val">${m.o2.toFixed(2)}</span>
+              </div>
+            </div>
+          </div>
+          <div class="market-grp half">
+            <div class="m-lbl">Double Chance (ድርብ እድል)</div>
+            <div class="odds-3">
+              <div class="odd-btn ${isSel(m.id,'DC','1X')}" onclick="pickOdd(${m.id},'DC','1X',${m.o1x},'${tName}')">
+                <span class="odd-lbl">1X</span><span class="odd-val">${m.o1x.toFixed(2)}</span>
+              </div>
+              <div class="odd-btn ${isSel(m.id,'DC','12')}" onclick="pickOdd(${m.id},'DC','12',${m.o12},'${tName}')">
+                <span class="odd-lbl">12</span><span class="odd-val">${m.o12.toFixed(2)}</span>
+              </div>
+              <div class="odd-btn ${isSel(m.id,'DC','X2')}" onclick="pickOdd(${m.id},'DC','X2',${m.ox2},'${tName}')">
+                <span class="odd-lbl">X2</span><span class="odd-val">${m.ox2.toFixed(2)}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+async function fetchWorldMatches(manual) {
+  try {
+    const res = await fetch('https://espn.com');
+    if (res.ok) {
+      const data = await res.json();
+      if (data.events && data.events.length > 0) {
+        const liveEvents = data.events.slice(0, 40).map((ev, i) => {
+          const comp = ev.competitions[0];
+          const home = comp.competitors.find(c => c.homeAway === 'home').team.displayName;
+          const away = comp.competitors.find(c => c.homeAway === 'away').team.displayName;
+          const isLive = ev.status.type.state === 'in';
+          const base = 1.45 + ((i * 17) % 18) * 0.1;
+          const o1 = +(base).toFixed(2);
+          const ox = +(3.10 + (i % 5) * 0.25).toFixed(2);
+          const o2 = +(Math.max(1.50, 5.20 - base)).toFixed(2);
+          return {
+            id: 100 + i,
+            league: (ev.season && ev.season.slug ? ev.season.slug.toUpperCase() : "WORLD FOOTBALL"),
+            time: isLive ? ("LIVE " + ev.status.displayClock) : ev.status.type.shortDetail,
+            home: home.replace(/'/g, ""),
+            away: away.replace(/'/g, ""),
+            status: isLive ? "live" : "prematch",
+            hot: i < 12,
+            boosted: i % 3 === 0,
+            o1: o1, ox: ox, o2: o2,
+            o1x: +(Math.max(1.08, o1 * 0.68)).toFixed(2),
+            o12: 1.24,
+            ox2: +(Math.max(1.12, o2 * 0.68)).toFixed(2),
+            up1: [+(o1 * 0.9).toFixed(2), ox, +(o2 * 0.9).toFixed(2)],
+            up2: [+(o1 * 0.95).toFixed(2), ox, +(o2 * 0.95).toFixed(2)],
+            players: ["Striker #9", "Playmaker #10", "Winger #7"]
+          };
+        });
+        matches = liveEvents;
+        syncBal();
+      }
+    }
+  } catch (e) {}
+
+  matches.forEach(m => {
+    if (m.status === 'live') {
+      m.o1 = +(Math.max(1.15, m.o1 + (Math.random() - 0.5) * 0.06)).toFixed(2);
+      m.o2 = +(Math.max(1.15, m.o2 + (Math.random() - 0.5) * 0.06)).toFixed(2);
+    }
+  });
+  if (!curMatch) renderList();
+  if (manual) alert("በዓለም ላይ ያሉ " + matches.length + " ጨዋታዎች እና ኦዶች ታድሰዋል!");
+}
